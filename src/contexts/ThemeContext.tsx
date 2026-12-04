@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback, useMemo, ReactNode } from "react";
+import { resolveSupabaseConfig } from "@/integrations/supabase/config";
 
 type Tema = "claro" | "escuro";
 
@@ -75,13 +76,18 @@ function getTenantSlugFromHost(): string {
  */
 async function fetchTenantFromSupabase(slug: string): Promise<Partial<BrandingConfig> | null> {
   try {
-    const supabaseUrl = (typeof window !== "undefined" ? (window as any).__ENV__ : process.env)?.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+    // 2026-12-04: usa config central (projeto ativo) — window.__ENV__ não é
+    // injetado neste deploy e as env vars apontavam para projeto deletado.
+    const { url: supabaseUrl, publishableKey } = resolveSupabaseConfig(
+      (typeof window !== "undefined" ? (window as any).__ENV__ : process.env)?.VITE_SUPABASE_URL,
+      (typeof window !== "undefined" ? (window as any).__ENV__ : process.env)?.VITE_SUPABASE_PUBLISHABLE_KEY,
+    );
     if (!supabaseUrl) return null;
 
     // Usa endpoint público (RLS permite SELECT em companies where active=true)
     const resp = await fetch(`${supabaseUrl}/rest/v1/companies?slug=eq.${encodeURIComponent(slug)}&active=eq.true&select=slug,name,primary_color,secondary_color,app_name,logo_url&limit=1`, {
       headers: {
-        apikey: (typeof window !== "undefined" ? (window as any).__ENV__ : process.env)?.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || "",
+        apikey: publishableKey || "",
       },
     });
     if (!resp.ok) return null;

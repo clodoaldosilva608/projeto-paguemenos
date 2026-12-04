@@ -31,7 +31,7 @@ function CriarTabelasPage() {
         <h1 className="mb-2 text-xl font-bold">📋 SQL para criar tabelas Equipes e Filiais</h1>
         <p className="mb-4 text-sm text-slate-400 dark:text-slate-500">
           Copie cada comando abaixo (um por vez) e cole no{" "}
-          <a href="https://supabase.com/dashboard/project/wfvihysxlzkwwrwobmpv/sql/new" target="_blank" rel="noreferrer" className="text-blue-400 underline">
+          <a href="https://supabase.com/dashboard/project/jqvpdqgpqglbyzgehokx/sql/new" target="_blank" rel="noreferrer" className="text-blue-400 underline">
             Supabase Studio → SQL Editor
           </a>{" "}
           → clique Run.
