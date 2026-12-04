@@ -201,29 +201,29 @@ export const criarBoard = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
 
-    // Buscar company_id do usuário
+    // Buscar tenant ativo do usuário (compat farmazap: tenant_id uuid)
     const { data: profile } = await context.supabase
       .from("profiles")
-      .select("company_id")
+      .select("active_tenant_id")
       .eq("id", context.userId)
       .maybeSingle();
 
-    const companyId = profile?.company_id || "paguemenos";
+    const tenantId = (profile as any)?.active_tenant_id || null;
 
-    // Criar board via RPC
+    // Criar board via RPC (compat farmazap: p_tenant_id uuid)
     const { data: boardId, error } = await (supabaseAdmin as any).rpc("criar_board_from_template", {
       p_template: data.template,
       p_nome: data.nome,
       p_filial_id: data.filial_id || null,
-      p_equipe_id: data.equipe_id || null,
-      p_company_id: companyId,
+      p_tenant_id: tenantId,
     });
 
     if (error) throw new Error(error.message);
 
     // Log de auditoria
     try {
-      await db.from("audit_log").insert({
+      const { logAuditSafe } = await import("@/lib/audit");
+      await logAuditSafe(supabaseAdmin, {
         actor_user_id: context.userId,
         actor_email: context.claims?.email,
         action: "kanban.board.criar",
@@ -460,7 +460,7 @@ export const excluirCard = createServerFn({ method: "POST" })
     try {
       await db.from("card_atividades").insert({
         card_id: data.card_id,
-        company_id: "paguemenos",
+        company_id: card.company_id,
         usuario_id: context.userId,
         acao: "arquivou",
       });

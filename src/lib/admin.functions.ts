@@ -37,16 +37,11 @@ async function logAudit(admin: any, params: {
   before?: any; after?: any; metadata?: any;
 }) {
   try {
-    await admin.from("audit_log").insert({
-      actor_user_id: params.actor_user_id,
-      actor_email: params.actor_email ?? null,
-      action: params.action,
-      entity: params.entity,
-      entity_id: params.entity_id ?? null,
-      before: params.before ?? null,
-      after: params.after ?? null,
-      metadata: params.metadata ?? null,
-    });
+    const { mapearAuditEntry } = await import("@/lib/audit");
+    const payload = await mapearAuditEntry(admin, params);
+    if (payload.tenant_id) {
+      await admin.from("audit_log").insert(payload);
+    }
   } catch (e) {
     console.error("[audit] falha ao registrar", e);
   }

@@ -33,16 +33,11 @@ async function logAudit(admin: any, params: {
   metadata?: any;
 }) {
   try {
-    await admin.from("audit_log").insert({
-      actor_user_id: params.actor_user_id,
-      actor_email: params.actor_email ?? null,
-      action: params.action,
-      entity: params.entity,
-      entity_id: params.entity_id ?? null,
-      before: params.before ?? null,
-      after: params.after ?? null,
-      metadata: params.metadata ?? null,
-    });
+    const { mapearAuditEntry } = await import("@/lib/audit");
+    const payload = await mapearAuditEntry(admin, params);
+    if (payload.tenant_id) {
+      await admin.from("audit_log").insert(payload);
+    }
   } catch (e) {
     console.error("[audit] falha ao registrar", e);
   }
@@ -94,10 +89,10 @@ const ALLOWED_COLUMNS: Record<string, string[]> = {
   quick_links: ["id", "tenant_id", "label", "url", "icone", "cor", "ativo", "ordem", "perfis_visiveis", "categoria", "criado_por", "created_at", "updated_at"],
   login_matricula: ["id", "tenant_id", "user_id", "primeiro_nome", "matricula", "ativo", "criado_em", "atualizado_em", "company_id"],
   ai_config: ["id", "provider", "model", "api_key_ciphertext", "base_url", "system_prompt", "temperature", "max_tokens", "ativo", "criado_em", "atualizado_em"],
-  ai_prompt_versions: ["id", "config_id", "version", "prompt", "created_at", "created_by"],
+  ai_prompt_versions: ["id", "config_id", "system_prompt", "assistant_prompt", "criado_por", "observacao", "criado_em"],
   ai_logs: ["id", "user_id", "provider", "model", "input_tokens", "output_tokens", "cost", "created_at"],
-  audit_log: ["id", "actor_user_id", "actor_email", "action", "entity", "entity_id", "before", "after", "metadata", "criado_em"],
-  integrations: ["id", "name", "provider", "config", "ativo", "criado_em"],
+  audit_log: ["id", "tenant_id", "user_id", "actor_email", "action", "entity", "record_id", "old_values", "new_values", "metadata", "created_at"],
+  integrations: ["id", "tenant_id", "nome", "tipo", "status", "config", "ativo", "criado_por", "created_at"],
 };
 
 // Tabelas que apenas admin (não gerente) pode mutar

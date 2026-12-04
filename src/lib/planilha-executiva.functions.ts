@@ -375,8 +375,8 @@ async function getDashboardData(): Promise<DashboardData> {
       return {
         id: r.id,
         data: r.data,
-        vendedorId: r.usuario_id,
-        vendedorNome: nomeDe.get(r.usuario_id) ?? "—",
+        vendedorId: r.user_id,
+        vendedorNome: nomeDe.get(r.user_id) ?? "—",
         categoria: SLUG_PARA_CATEGORIA[r.categoria] ?? "Faturamento",
         valor,
         clientes,
@@ -393,8 +393,8 @@ async function getDashboardData(): Promise<DashboardData> {
       const realizado = Number(r.valor_realizado ?? 0);
       return {
         id: r.id,
-        vendedorId: r.usuario_id,
-        vendedorNome: nomeDe.get(r.usuario_id) ?? "—",
+        vendedorId: r.user_id,
+        vendedorNome: nomeDe.get(r.user_id) ?? "—",
         categoria: SLUG_PARA_CATEGORIA[r.categoria] ?? "Faturamento",
         meta,
         realizado,

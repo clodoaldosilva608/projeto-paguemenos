@@ -90,8 +90,7 @@ const fields: FormField[] = [
     defaultValue: "faturamento",
   },
   { key: "valor_venda", label: "Valor da Venda", type: "number", required: true, placeholder: "0.00" },
-  { key: "ticket_medio", label: "Ticket Médio", type: "number", placeholder: "0.00" },
-  { key: "clientes", label: "Clientes", type: "number", placeholder: "0" },
+  { key: "qtd_clientes", label: "Clientes", type: "number", placeholder: "0" },
   { key: "observacao", label: "Observação", type: "textarea", placeholder: "Notas adicionais" },
 ];
 

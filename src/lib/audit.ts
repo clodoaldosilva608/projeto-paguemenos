@@ -92,19 +92,62 @@ export async function logAuditSafe(
   }
 }
 
+// ---------------------------------------------------------------
+// Compat farmazap: audit_log no DB ativo usa user_id (uuid), action
+// enum (insert/update/delete), record_id, old_values/new_values,
+// created_at e tenant_id NOT NULL. Entradas Orion (actor_user_id/
+// entity_id/before/after/criado_em e actions arbitrárias) são
+// mapeadas aqui, centralmente.
+// ---------------------------------------------------------------
+
+async function classificarAcao(action?: string | null): Promise<string> {
+  const a = (action || "").toLowerCase();
+  if (a.includes("delete") || a.includes("exclu") || a.includes("remove") || a.includes("revog")) return "delete";
+  if (a.includes("create") || a.includes("cria") || a.includes("insert")) return "insert";
+  return "update";
+}
+
+async function tenantDeUsuario(supabaseAdmin: any, userId?: string | null): Promise<string | null> {
+  try {
+    if (!userId) return null;
+    const { data } = await supabaseAdmin
+      .from("profiles")
+      .select("active_tenant_id")
+      .eq("id", userId)
+      .maybeSingle();
+    return (data as any)?.active_tenant_id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Mapeia uma entrada de auditoria do Orion para o formato do DB farmazap. */
+export async function mapearAuditEntry(
+  supabaseAdmin: any,
+  entry: Partial<AuditEntry> & { actor_user_id: string; action: string; entity: string },
+): Promise<Record<string, any>> {
+  return {
+    user_id: entry.actor_user_id ?? null,
+    actor_email: entry.actor_email ?? null,
+    action: await classificarAcao(entry.action),
+    entity: entry.entity ?? null,
+    record_id: entry.entity_id ?? null,
+    old_values: entry.before ?? null,
+    new_values: entry.after ?? null,
+    metadata: entry.metadata ?? null,
+    created_at: entry.criado_em || new Date().toISOString(),
+    tenant_id: await tenantDeUsuario(supabaseAdmin, entry.actor_user_id),
+  };
+}
+
 async function tryInsertAudit(supabaseAdmin: any, entry: AuditEntry): Promise<boolean> {
   try {
-    const { error } = await supabaseAdmin.from("audit_log").insert({
-      actor_user_id: entry.actor_user_id,
-      actor_email: entry.actor_email ?? null,
-      action: entry.action,
-      entity: entry.entity,
-      entity_id: entry.entity_id ?? null,
-      before: entry.before ?? null,
-      after: entry.after ?? null,
-      metadata: entry.metadata ?? null,
-      criado_em: entry.criado_em || new Date().toISOString(),
-    });
+    const payload = await mapearAuditEntry(supabaseAdmin, entry);
+    if (!payload.tenant_id) {
+      console.error("[audit] tenant não resolvido — entrada ignorada", entry.action);
+      return false;
+    }
+    const { error } = await supabaseAdmin.from("audit_log").insert(payload);
 
     if (error) {
       console.error("[audit] erro no insert:", error.message);

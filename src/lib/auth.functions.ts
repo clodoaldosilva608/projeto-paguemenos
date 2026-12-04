@@ -26,7 +26,7 @@ export const criarUsuarioConfirmado = createServerFn({ method: "POST" })
       RATE_LIMITS.signup.windowMs,
     );
 
-    const SUPABASE_URL = process.env.SUPABASE_URL!;
+    const SUPABASE_URL = resolveSupabaseConfig(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY).url;
     const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
     if (!SUPABASE_URL || !SERVICE_KEY) return { ok: false, error: "Config ausente" };
     try {
