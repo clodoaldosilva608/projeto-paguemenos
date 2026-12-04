@@ -9,119 +9,49 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WelcomeRouteImport } from './routes/welcome'
-import { Route as TvRouteImport } from './routes/tv'
-import { Route as StatusRouteImport } from './routes/status'
-import { Route as SobreRouteImport } from './routes/sobre'
-import { Route as SetupRouteImport } from './routes/setup'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as QuemSomosRouteImport } from './routes/quem-somos'
-import { Route as PlanilhaInternaRouteImport } from './routes/planilha-interna'
-import { Route as FaqRouteImport } from './routes/faq'
-import { Route as ContatoRouteImport } from './routes/contato'
-import { Route as CentralAjudaRouteImport } from './routes/central-ajuda'
-import { Route as CarreirasRouteImport } from './routes/carreiras'
-import { Route as BlogRouteImport } from './routes/blog'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ApiCriarTabelasRouteImport } from './routes/api-criar-tabelas'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ApiCriarTabelasRouteImport } from './routes/api-criar-tabelas'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BlogRouteImport } from './routes/blog'
+import { Route as CarreirasRouteImport } from './routes/carreiras'
+import { Route as CentralAjudaRouteImport } from './routes/central-ajuda'
+import { Route as ContatoRouteImport } from './routes/contato'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as PlanilhaInternaRouteImport } from './routes/planilha-interna'
+import { Route as QuemSomosRouteImport } from './routes/quem-somos'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SetupRouteImport } from './routes/setup'
+import { Route as SobreRouteImport } from './routes/sobre'
+import { Route as StatusRouteImport } from './routes/status'
+import { Route as TvRouteImport } from './routes/tv'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
-import { Route as LegalTermosRouteImport } from './routes/legal/termos'
-import { Route as LegalPrivacidadeRouteImport } from './routes/legal/privacidade'
-import { Route as LegalLgpdRouteImport } from './routes/legal/lgpd'
-import { Route as LegalCookiesRouteImport } from './routes/legal/cookies'
-import { Route as ApiSsoRouteImport } from './routes/api/sso'
-import { Route as AdminVendasRouteImport } from './routes/admin/vendas'
-import { Route as AdminTreinamentosRouteImport } from './routes/admin/treinamentos'
-import { Route as AdminQuickLinksRouteImport } from './routes/admin/quick-links'
-import { Route as AdminProfilesRouteImport } from './routes/admin/profiles'
-import { Route as AdminMetasRouteImport } from './routes/admin/metas'
-import { Route as AdminLoginRouteImport } from './routes/admin/login'
-import { Route as AdminInvitesRouteImport } from './routes/admin/invites'
-import { Route as AdminIntegracoesRouteImport } from './routes/admin/integracoes'
-import { Route as AdminFiliaisRouteImport } from './routes/admin/filiais'
-import { Route as AdminCredenciaisRouteImport } from './routes/admin/credenciais'
-import { Route as AdminCompaniesRouteImport } from './routes/admin/companies'
-import { Route as AdminCampanhasRouteImport } from './routes/admin/campanhas'
-import { Route as AdminAuditoriaRouteImport } from './routes/admin/auditoria'
-import { Route as AdminAiLogsRouteImport } from './routes/admin/ai-logs'
 import { Route as AdminAiConfigRouteImport } from './routes/admin/ai-config'
+import { Route as AdminAiLogsRouteImport } from './routes/admin/ai-logs'
+import { Route as AdminAuditoriaRouteImport } from './routes/admin/auditoria'
+import { Route as AdminCampanhasRouteImport } from './routes/admin/campanhas'
+import { Route as AdminCompaniesRouteImport } from './routes/admin/companies'
+import { Route as AdminCredenciaisRouteImport } from './routes/admin/credenciais'
+import { Route as AdminFiliaisRouteImport } from './routes/admin/filiais'
+import { Route as AdminIntegracoesRouteImport } from './routes/admin/integracoes'
+import { Route as AdminInvitesRouteImport } from './routes/admin/invites'
+import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminMetasRouteImport } from './routes/admin/metas'
+import { Route as AdminProfilesRouteImport } from './routes/admin/profiles'
+import { Route as AdminQuickLinksRouteImport } from './routes/admin/quick-links'
+import { Route as AdminTreinamentosRouteImport } from './routes/admin/treinamentos'
+import { Route as AdminVendasRouteImport } from './routes/admin/vendas'
+import { Route as ApiSsoRouteImport } from './routes/api/sso'
+import { Route as LegalCookiesRouteImport } from './routes/legal/cookies'
+import { Route as LegalLgpdRouteImport } from './routes/legal/lgpd'
+import { Route as LegalPrivacidadeRouteImport } from './routes/legal/privacidade'
+import { Route as LegalTermosRouteImport } from './routes/legal/termos'
 import { Route as ApiPublicPowerbiVendasRouteImport } from './routes/api/public/powerbi/vendas'
 
-const WelcomeRoute = WelcomeRouteImport.update({
-  id: '/welcome',
-  path: '/welcome',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TvRoute = TvRouteImport.update({
-  id: '/tv',
-  path: '/tv',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StatusRoute = StatusRouteImport.update({
-  id: '/status',
-  path: '/status',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SobreRoute = SobreRouteImport.update({
-  id: '/sobre',
-  path: '/sobre',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SetupRoute = SetupRouteImport.update({
-  id: '/setup',
-  path: '/setup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const QuemSomosRoute = QuemSomosRouteImport.update({
-  id: '/quem-somos',
-  path: '/quem-somos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlanilhaInternaRoute = PlanilhaInternaRouteImport.update({
-  id: '/planilha-interna',
-  path: '/planilha-interna',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FaqRoute = FaqRouteImport.update({
-  id: '/faq',
-  path: '/faq',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContatoRoute = ContatoRouteImport.update({
-  id: '/contato',
-  path: '/contato',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CentralAjudaRoute = CentralAjudaRouteImport.update({
-  id: '/central-ajuda',
-  path: '/central-ajuda',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CarreirasRoute = CarreirasRouteImport.update({
-  id: '/carreiras',
-  path: '/carreiras',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiCriarTabelasRoute = ApiCriarTabelasRouteImport.update({
-  id: '/api-criar-tabelas',
-  path: '/api-criar-tabelas',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -129,9 +59,79 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ApiCriarTabelasRoute = ApiCriarTabelasRouteImport.update({
+  id: '/api-criar-tabelas',
+  path: '/api-criar-tabelas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CarreirasRoute = CarreirasRouteImport.update({
+  id: '/carreiras',
+  path: '/carreiras',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CentralAjudaRoute = CentralAjudaRouteImport.update({
+  id: '/central-ajuda',
+  path: '/central-ajuda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContatoRoute = ContatoRouteImport.update({
+  id: '/contato',
+  path: '/contato',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanilhaInternaRoute = PlanilhaInternaRouteImport.update({
+  id: '/planilha-interna',
+  path: '/planilha-interna',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuemSomosRoute = QuemSomosRouteImport.update({
+  id: '/quem-somos',
+  path: '/quem-somos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TvRoute = TvRouteImport.update({
+  id: '/tv',
+  path: '/tv',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -139,94 +139,9 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
-const LegalTermosRoute = LegalTermosRouteImport.update({
-  id: '/legal/termos',
-  path: '/legal/termos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalPrivacidadeRoute = LegalPrivacidadeRouteImport.update({
-  id: '/legal/privacidade',
-  path: '/legal/privacidade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalLgpdRoute = LegalLgpdRouteImport.update({
-  id: '/legal/lgpd',
-  path: '/legal/lgpd',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalCookiesRoute = LegalCookiesRouteImport.update({
-  id: '/legal/cookies',
-  path: '/legal/cookies',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiSsoRoute = ApiSsoRouteImport.update({
-  id: '/api/sso',
-  path: '/api/sso',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminVendasRoute = AdminVendasRouteImport.update({
-  id: '/vendas',
-  path: '/vendas',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminTreinamentosRoute = AdminTreinamentosRouteImport.update({
-  id: '/treinamentos',
-  path: '/treinamentos',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminQuickLinksRoute = AdminQuickLinksRouteImport.update({
-  id: '/quick-links',
-  path: '/quick-links',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminProfilesRoute = AdminProfilesRouteImport.update({
-  id: '/profiles',
-  path: '/profiles',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminMetasRoute = AdminMetasRouteImport.update({
-  id: '/metas',
-  path: '/metas',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminLoginRoute = AdminLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminInvitesRoute = AdminInvitesRouteImport.update({
-  id: '/invites',
-  path: '/invites',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminIntegracoesRoute = AdminIntegracoesRouteImport.update({
-  id: '/integracoes',
-  path: '/integracoes',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminFiliaisRoute = AdminFiliaisRouteImport.update({
-  id: '/filiais',
-  path: '/filiais',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminCredenciaisRoute = AdminCredenciaisRouteImport.update({
-  id: '/credenciais',
-  path: '/credenciais',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminCompaniesRoute = AdminCompaniesRouteImport.update({
-  id: '/companies',
-  path: '/companies',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminCampanhasRoute = AdminCampanhasRouteImport.update({
-  id: '/campanhas',
-  path: '/campanhas',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminAuditoriaRoute = AdminAuditoriaRouteImport.update({
-  id: '/auditoria',
-  path: '/auditoria',
+const AdminAiConfigRoute = AdminAiConfigRouteImport.update({
+  id: '/ai-config',
+  path: '/ai-config',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAiLogsRoute = AdminAiLogsRouteImport.update({
@@ -234,10 +149,95 @@ const AdminAiLogsRoute = AdminAiLogsRouteImport.update({
   path: '/ai-logs',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminAiConfigRoute = AdminAiConfigRouteImport.update({
-  id: '/ai-config',
-  path: '/ai-config',
+const AdminAuditoriaRoute = AdminAuditoriaRouteImport.update({
+  id: '/auditoria',
+  path: '/auditoria',
   getParentRoute: () => AdminRoute,
+} as any)
+const AdminCampanhasRoute = AdminCampanhasRouteImport.update({
+  id: '/campanhas',
+  path: '/campanhas',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCompaniesRoute = AdminCompaniesRouteImport.update({
+  id: '/companies',
+  path: '/companies',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCredenciaisRoute = AdminCredenciaisRouteImport.update({
+  id: '/credenciais',
+  path: '/credenciais',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFiliaisRoute = AdminFiliaisRouteImport.update({
+  id: '/filiais',
+  path: '/filiais',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminIntegracoesRoute = AdminIntegracoesRouteImport.update({
+  id: '/integracoes',
+  path: '/integracoes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInvitesRoute = AdminInvitesRouteImport.update({
+  id: '/invites',
+  path: '/invites',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMetasRoute = AdminMetasRouteImport.update({
+  id: '/metas',
+  path: '/metas',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProfilesRoute = AdminProfilesRouteImport.update({
+  id: '/profiles',
+  path: '/profiles',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminQuickLinksRoute = AdminQuickLinksRouteImport.update({
+  id: '/quick-links',
+  path: '/quick-links',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTreinamentosRoute = AdminTreinamentosRouteImport.update({
+  id: '/treinamentos',
+  path: '/treinamentos',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminVendasRoute = AdminVendasRouteImport.update({
+  id: '/vendas',
+  path: '/vendas',
+  getParentRoute: () => AdminRoute,
+} as any)
+const ApiSsoRoute = ApiSsoRouteImport.update({
+  id: '/api/sso',
+  path: '/api/sso',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalCookiesRoute = LegalCookiesRouteImport.update({
+  id: '/legal/cookies',
+  path: '/legal/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalLgpdRoute = LegalLgpdRouteImport.update({
+  id: '/legal/lgpd',
+  path: '/legal/lgpd',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPrivacidadeRoute = LegalPrivacidadeRouteImport.update({
+  id: '/legal/privacidade',
+  path: '/legal/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalTermosRoute = LegalTermosRouteImport.update({
+  id: '/legal/termos',
+  path: '/legal/termos',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPowerbiVendasRoute = ApiPublicPowerbiVendasRouteImport.update({
   id: '/api/public/powerbi/vendas',
@@ -521,109 +521,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/welcome': {
-      id: '/welcome'
-      path: '/welcome'
-      fullPath: '/welcome'
-      preLoaderRoute: typeof WelcomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tv': {
-      id: '/tv'
-      path: '/tv'
-      fullPath: '/tv'
-      preLoaderRoute: typeof TvRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/status': {
-      id: '/status'
-      path: '/status'
-      fullPath: '/status'
-      preLoaderRoute: typeof StatusRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sobre': {
-      id: '/sobre'
-      path: '/sobre'
-      fullPath: '/sobre'
-      preLoaderRoute: typeof SobreRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/setup': {
-      id: '/setup'
-      path: '/setup'
-      fullPath: '/setup'
-      preLoaderRoute: typeof SetupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/quem-somos': {
-      id: '/quem-somos'
-      path: '/quem-somos'
-      fullPath: '/quem-somos'
-      preLoaderRoute: typeof QuemSomosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/planilha-interna': {
-      id: '/planilha-interna'
-      path: '/planilha-interna'
-      fullPath: '/planilha-interna'
-      preLoaderRoute: typeof PlanilhaInternaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/faq': {
-      id: '/faq'
-      path: '/faq'
-      fullPath: '/faq'
-      preLoaderRoute: typeof FaqRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contato': {
-      id: '/contato'
-      path: '/contato'
-      fullPath: '/contato'
-      preLoaderRoute: typeof ContatoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/central-ajuda': {
-      id: '/central-ajuda'
-      path: '/central-ajuda'
-      fullPath: '/central-ajuda'
-      preLoaderRoute: typeof CentralAjudaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/carreiras': {
-      id: '/carreiras'
-      path: '/carreiras'
-      fullPath: '/carreiras'
-      preLoaderRoute: typeof CarreirasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api-criar-tabelas': {
-      id: '/api-criar-tabelas'
-      path: '/api-criar-tabelas'
-      fullPath: '/api-criar-tabelas'
-      preLoaderRoute: typeof ApiCriarTabelasRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -633,11 +535,109 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/api-criar-tabelas': {
+      id: '/api-criar-tabelas'
+      path: '/api-criar-tabelas'
+      fullPath: '/api-criar-tabelas'
+      preLoaderRoute: typeof ApiCriarTabelasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/carreiras': {
+      id: '/carreiras'
+      path: '/carreiras'
+      fullPath: '/carreiras'
+      preLoaderRoute: typeof CarreirasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/central-ajuda': {
+      id: '/central-ajuda'
+      path: '/central-ajuda'
+      fullPath: '/central-ajuda'
+      preLoaderRoute: typeof CentralAjudaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contato': {
+      id: '/contato'
+      path: '/contato'
+      fullPath: '/contato'
+      preLoaderRoute: typeof ContatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planilha-interna': {
+      id: '/planilha-interna'
+      path: '/planilha-interna'
+      fullPath: '/planilha-interna'
+      preLoaderRoute: typeof PlanilhaInternaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quem-somos': {
+      id: '/quem-somos'
+      path: '/quem-somos'
+      fullPath: '/quem-somos'
+      preLoaderRoute: typeof QuemSomosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tv': {
+      id: '/tv'
+      path: '/tv'
+      fullPath: '/tv'
+      preLoaderRoute: typeof TvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -647,130 +647,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/legal/termos': {
-      id: '/legal/termos'
-      path: '/legal/termos'
-      fullPath: '/legal/termos'
-      preLoaderRoute: typeof LegalTermosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/privacidade': {
-      id: '/legal/privacidade'
-      path: '/legal/privacidade'
-      fullPath: '/legal/privacidade'
-      preLoaderRoute: typeof LegalPrivacidadeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/lgpd': {
-      id: '/legal/lgpd'
-      path: '/legal/lgpd'
-      fullPath: '/legal/lgpd'
-      preLoaderRoute: typeof LegalLgpdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/cookies': {
-      id: '/legal/cookies'
-      path: '/legal/cookies'
-      fullPath: '/legal/cookies'
-      preLoaderRoute: typeof LegalCookiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/sso': {
-      id: '/api/sso'
-      path: '/api/sso'
-      fullPath: '/api/sso'
-      preLoaderRoute: typeof ApiSsoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/vendas': {
-      id: '/admin/vendas'
-      path: '/vendas'
-      fullPath: '/admin/vendas'
-      preLoaderRoute: typeof AdminVendasRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/treinamentos': {
-      id: '/admin/treinamentos'
-      path: '/treinamentos'
-      fullPath: '/admin/treinamentos'
-      preLoaderRoute: typeof AdminTreinamentosRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/quick-links': {
-      id: '/admin/quick-links'
-      path: '/quick-links'
-      fullPath: '/admin/quick-links'
-      preLoaderRoute: typeof AdminQuickLinksRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/profiles': {
-      id: '/admin/profiles'
-      path: '/profiles'
-      fullPath: '/admin/profiles'
-      preLoaderRoute: typeof AdminProfilesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/metas': {
-      id: '/admin/metas'
-      path: '/metas'
-      fullPath: '/admin/metas'
-      preLoaderRoute: typeof AdminMetasRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/login': {
-      id: '/admin/login'
-      path: '/login'
-      fullPath: '/admin/login'
-      preLoaderRoute: typeof AdminLoginRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/invites': {
-      id: '/admin/invites'
-      path: '/invites'
-      fullPath: '/admin/invites'
-      preLoaderRoute: typeof AdminInvitesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/integracoes': {
-      id: '/admin/integracoes'
-      path: '/integracoes'
-      fullPath: '/admin/integracoes'
-      preLoaderRoute: typeof AdminIntegracoesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/filiais': {
-      id: '/admin/filiais'
-      path: '/filiais'
-      fullPath: '/admin/filiais'
-      preLoaderRoute: typeof AdminFiliaisRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/credenciais': {
-      id: '/admin/credenciais'
-      path: '/credenciais'
-      fullPath: '/admin/credenciais'
-      preLoaderRoute: typeof AdminCredenciaisRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/companies': {
-      id: '/admin/companies'
-      path: '/companies'
-      fullPath: '/admin/companies'
-      preLoaderRoute: typeof AdminCompaniesRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/campanhas': {
-      id: '/admin/campanhas'
-      path: '/campanhas'
-      fullPath: '/admin/campanhas'
-      preLoaderRoute: typeof AdminCampanhasRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/auditoria': {
-      id: '/admin/auditoria'
-      path: '/auditoria'
-      fullPath: '/admin/auditoria'
-      preLoaderRoute: typeof AdminAuditoriaRouteImport
+    '/admin/ai-config': {
+      id: '/admin/ai-config'
+      path: '/ai-config'
+      fullPath: '/admin/ai-config'
+      preLoaderRoute: typeof AdminAiConfigRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/ai-logs': {
@@ -780,12 +661,131 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAiLogsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/ai-config': {
-      id: '/admin/ai-config'
-      path: '/ai-config'
-      fullPath: '/admin/ai-config'
-      preLoaderRoute: typeof AdminAiConfigRouteImport
+    '/admin/auditoria': {
+      id: '/admin/auditoria'
+      path: '/auditoria'
+      fullPath: '/admin/auditoria'
+      preLoaderRoute: typeof AdminAuditoriaRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/admin/campanhas': {
+      id: '/admin/campanhas'
+      path: '/campanhas'
+      fullPath: '/admin/campanhas'
+      preLoaderRoute: typeof AdminCampanhasRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/companies': {
+      id: '/admin/companies'
+      path: '/companies'
+      fullPath: '/admin/companies'
+      preLoaderRoute: typeof AdminCompaniesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/credenciais': {
+      id: '/admin/credenciais'
+      path: '/credenciais'
+      fullPath: '/admin/credenciais'
+      preLoaderRoute: typeof AdminCredenciaisRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/filiais': {
+      id: '/admin/filiais'
+      path: '/filiais'
+      fullPath: '/admin/filiais'
+      preLoaderRoute: typeof AdminFiliaisRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/integracoes': {
+      id: '/admin/integracoes'
+      path: '/integracoes'
+      fullPath: '/admin/integracoes'
+      preLoaderRoute: typeof AdminIntegracoesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/invites': {
+      id: '/admin/invites'
+      path: '/invites'
+      fullPath: '/admin/invites'
+      preLoaderRoute: typeof AdminInvitesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/metas': {
+      id: '/admin/metas'
+      path: '/metas'
+      fullPath: '/admin/metas'
+      preLoaderRoute: typeof AdminMetasRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/profiles': {
+      id: '/admin/profiles'
+      path: '/profiles'
+      fullPath: '/admin/profiles'
+      preLoaderRoute: typeof AdminProfilesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/quick-links': {
+      id: '/admin/quick-links'
+      path: '/quick-links'
+      fullPath: '/admin/quick-links'
+      preLoaderRoute: typeof AdminQuickLinksRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/treinamentos': {
+      id: '/admin/treinamentos'
+      path: '/treinamentos'
+      fullPath: '/admin/treinamentos'
+      preLoaderRoute: typeof AdminTreinamentosRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/vendas': {
+      id: '/admin/vendas'
+      path: '/vendas'
+      fullPath: '/admin/vendas'
+      preLoaderRoute: typeof AdminVendasRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/api/sso': {
+      id: '/api/sso'
+      path: '/api/sso'
+      fullPath: '/api/sso'
+      preLoaderRoute: typeof ApiSsoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/cookies': {
+      id: '/legal/cookies'
+      path: '/legal/cookies'
+      fullPath: '/legal/cookies'
+      preLoaderRoute: typeof LegalCookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/lgpd': {
+      id: '/legal/lgpd'
+      path: '/legal/lgpd'
+      fullPath: '/legal/lgpd'
+      preLoaderRoute: typeof LegalLgpdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/privacidade': {
+      id: '/legal/privacidade'
+      path: '/legal/privacidade'
+      fullPath: '/legal/privacidade'
+      preLoaderRoute: typeof LegalPrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/termos': {
+      id: '/legal/termos'
+      path: '/legal/termos'
+      fullPath: '/legal/termos'
+      preLoaderRoute: typeof LegalTermosRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/powerbi/vendas': {
       id: '/api/public/powerbi/vendas'
