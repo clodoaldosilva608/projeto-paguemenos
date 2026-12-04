@@ -5,7 +5,7 @@ import {
   Megaphone, Sparkles, Bot, Building2, ShieldCheck, Settings2, ClipboardList,
   Heart, HelpCircle, Award, FileText, BrainCircuit,
   Menu, X, Plus, Sun, Moon, LogOut, ChevronLeft, Scan, UserPlus, Home, TrendingUp,
-  BarChart3,
+  BarChart3, Zap,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTema } from "@/contexts/ThemeContext";
@@ -31,6 +31,7 @@ const TODOS_ITENS: Item[] = [
   { id: "relatorios", label: "Relatórios", Icon: FileBarChart, perfilMinimo: "vendedor" },
   { id: "funcionarios", label: "Funcionários", Icon: Users2, perfilMinimo: "supervisor" },
   { id: "campanhas", label: "Campanhas", Icon: Megaphone, perfilMinimo: "vendedor" },
+  { id: "farmazap", label: "FarmaZap", Icon: Zap, perfilMinimo: "vendedor" },
   { id: "gamificacao", label: "Gamificação", Icon: Sparkles, perfilMinimo: "supervisor" },
   { id: "ia", label: "IA", Icon: Bot, perfilMinimo: "gerente" },
   { id: "equipes", label: "Equipes", Icon: Users2, perfilMinimo: "gerente" },

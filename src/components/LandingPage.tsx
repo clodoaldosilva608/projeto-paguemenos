@@ -388,7 +388,7 @@ function Footer() {
                   <ShieldCheck className="h-3 w-3" /> Painel Admin
                 </button>
               </li>
-              <li><button onClick={() => navigate({ to: "/auth" })} className="hover:text-sky-400 transition-colors">Entrar no Sistema</button></li>
+              <li><button onClick={() => navigate({ to: "/auth", search: { mode: "signin", cargo: undefined } })} className="hover:text-sky-400 transition-colors">Entrar no Sistema</button></li>
               <li><button onClick={() => navigate({ to: "/tv" })} className="hover:text-sky-400 transition-colors">TV Mode</button></li>
             </ul>
           </div>
@@ -418,7 +418,7 @@ export default function LandingPage() {
   const { usuario } = useAuth();
   const featuresRef = useRef<HTMLElement>(null);
 
-  const irParaAuth = () => navigate({ to: "/auth", search: { mode: "signin" } });
+  const irParaAuth = () => navigate({ to: "/auth", search: { mode: "signin", cargo: undefined } });
   const irParaTV = () => navigate({ to: "/tv" });
   const rolarParaFeatures = () => {
     featuresRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });

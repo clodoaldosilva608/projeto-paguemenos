@@ -47,6 +47,7 @@ import DashboardAdminPage from "./components/pages/DashboardAdminPage";
 import FuncionariosPage from "./components/pages/FuncionariosPage";
 import MinhasMetasPage from "./components/pages/MinhasMetasPage";
 import RelatorioVendasPage from "./components/pages/RelatorioVendasPage";
+import FarmaZapPage from "./components/pages/FarmaZapPage";
 
 export default function OrionApp() {
   const { autenticado, usuario, carregando, estaImpersonando, impersonarVendedor, voltarParaAdmin } = useAuth();
@@ -76,7 +77,7 @@ export default function OrionApp() {
   };
 
   useEffect(() => {
-    if (!carregando && !autenticado) navigate({ to: "/auth", search: { mode: "signin" } });
+    if (!carregando && !autenticado) navigate({ to: "/auth", search: { mode: "signin", cargo: undefined } });
   }, [autenticado, carregando, navigate]);
 
   // Onboarding guard: se ainda não completou, envia para /welcome
@@ -135,6 +136,7 @@ export default function OrionApp() {
     "curriculo",
     "campanhas",
     "documentos",
+    "farmazap",
   ];
   const paginaEfetiva: Pagina =
     usuario?.perfil === "vendedor" && !paginasVendedor.includes(pagina) ? "dashboard" : pagina;
@@ -193,6 +195,8 @@ export default function OrionApp() {
             <a href="/planilha-interna" className="rounded-lg bg-sky-600 px-6 py-3 text-sm font-bold text-white hover:bg-sky-500">Abrir Planilha Interna →</a>
           </div>
         );
+      case "farmazap":
+        return <FarmaZapPage />;
       case "funcionarios":
         return <FuncionariosPage />;
       default:

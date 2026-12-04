@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import {
   LayoutDashboard, Target, Trophy, FileBarChart, ShoppingBag, Users2,
   Megaphone, Sparkles, Bot, Building2, ShieldCheck, Settings2, ClipboardList,
-  Menu, BarChart3,
+  Menu, BarChart3, Zap,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Perfil } from "@/types/core";
@@ -24,6 +24,7 @@ const ITEMS: Item[] = [
   { id: "relatorios", label: "Relatórios", Icon: FileBarChart, perfilMinimo: "vendedor" },
   { id: "funcionarios", label: "Funcionários", Icon: Users2, perfilMinimo: "supervisor" },
   { id: "campanhas", label: "Campanhas", Icon: Megaphone, perfilMinimo: "supervisor" },
+  { id: "farmazap", label: "FarmaZap", Icon: Zap, perfilMinimo: "vendedor" },
   { id: "gamificacao", label: "Gamificação", Icon: Sparkles, perfilMinimo: "supervisor" },
   { id: "ia", label: "IA", Icon: Bot, perfilMinimo: "gerente" },
   { id: "equipes", label: "Equipes", Icon: Users2, perfilMinimo: "gerente" },

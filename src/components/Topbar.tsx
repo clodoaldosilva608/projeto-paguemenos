@@ -67,6 +67,10 @@ const titulos: Record<Pagina, { titulo: string; subtitulo: string }> = {
   documentos: { titulo: "Meus Documentos", subtitulo: "Crie e gerencie seus documentos." },
   kanban: { titulo: "Kanban", subtitulo: "Pipeline de vendas e atendimento" },
   "planilha-interna": { titulo: "Planilha Interna", subtitulo: "Dashboard executivo" },
+  farmazap: {
+    titulo: "FarmaZap",
+    subtitulo: "Atendimento ao cliente e divulgação de produtos nas redes sociais.",
+  },
 };
 
 interface TopbarProps {

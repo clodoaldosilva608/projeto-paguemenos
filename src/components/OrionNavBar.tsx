@@ -31,6 +31,7 @@ import {
   KeyRound,
   BarChart3,
   Layout,
+  Zap,
 } from "lucide-react";
 
 interface Item {
@@ -70,6 +71,7 @@ const ITEMS: Item[] = [
   { id: "relatorios", label: "Relatórios", Icon: FileBarChart, perfilMinimo: "vendedor", perfilMinimoEscrita: "admin" },
   { id: "funcionarios", label: "Funcionários", Icon: Users2, perfilMinimo: "supervisor", perfilMinimoEscrita: "admin" },
   { id: "campanhas", label: "Campanhas", Icon: Megaphone, perfilMinimo: "vendedor", perfilMinimoEscrita: "gerente" },
+  { id: "farmazap", label: "FarmaZap", Icon: Zap, perfilMinimo: "vendedor", perfilMinimoEscrita: "vendedor" },
   { id: "gamificacao", label: "Gamificação", Icon: Sparkles, perfilMinimo: "supervisor", perfilMinimoEscrita: "gerente" },
   { id: "ia", label: "IA", Icon: Bot, perfilMinimo: "gerente", perfilMinimoEscrita: "admin" },
   { id: "equipes", label: "Equipes", Icon: Users2, perfilMinimo: "gerente", perfilMinimoEscrita: "admin" },

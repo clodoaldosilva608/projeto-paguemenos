@@ -82,7 +82,7 @@ export default function HeroSection() {
           variants={itemVariants}
         >
           <motion.button
-            onClick={() => navigate({ to: "/auth" })}
+            onClick={() => navigate({ to: "/auth", search: { mode: "signin", cargo: undefined } })}
             className="inline-flex items-center gap-2 rounded-full bg-cyan-500 px-8 py-3 text-sm font-bold text-gray-900 shadow-lg transition-all duration-300 hover:bg-cyan-400 sm:text-lg"
             variants={buttonVariants}
             whileHover="hover"
