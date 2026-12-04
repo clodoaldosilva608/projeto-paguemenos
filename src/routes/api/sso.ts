@@ -18,6 +18,7 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { applyRateLimit, RATE_LIMITS, getClientIP } from "@/lib/rate-limit";
+import { resolveSupabaseConfig } from "@/integrations/supabase/config";
 
 // Validação: ORION_SSO_SECRET deve estar definido em produção.
 // Se não estiver, o SSO é desabilitado (retorna erro 503).
@@ -89,8 +90,8 @@ export const Route = (createFileRoute as any)("/api/sso")({
           });
         }
 
-        const SUPABASE_URL = process.env.SUPABASE_URL;
-        const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const SUPABASE_URL = resolveSupabaseConfig(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY).url;
+    const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
         if (!SUPABASE_URL || !SERVICE_KEY) {
           console.error("[sso] Supabase não configurado");

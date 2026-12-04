@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { applyRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import { resolveSupabaseConfig } from "@/integrations/supabase/config";
 
 // Validação de força de senha (mínimo 8 chars, 1 maiúscula, 1 minúscula, 1 número, 1 especial)
 const senhaSchema = z.string()

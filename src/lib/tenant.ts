@@ -13,6 +13,7 @@
 
 import { createMiddleware } from "@tanstack/react-start";
 import { getEvent } from "@tanstack/react-start/server";
+import { resolveSupabaseConfig } from "@/integrations/supabase/config";
 
 // Domínios de plataforma (não são tenants)
 const PLATFORM_DOMAINS = [
@@ -95,7 +96,7 @@ export function extractTenantSlug(host: string, searchParams?: URLSearchParams):
  */
 export async function resolveTenantConfig(slug: string): Promise<TenantConfig> {
   try {
-    const SUPABASE_URL = process.env.SUPABASE_URL;
+    const SUPABASE_URL = resolveSupabaseConfig(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY).url;
     const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     if (!SUPABASE_URL || !SERVICE_KEY) {
