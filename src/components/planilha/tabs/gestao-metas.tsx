@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { fmtBRL, fmtPct, fmtData } from "@/lib/planilha/format";
 import { CATEGORIAS, CATEGORIA_PARA_SLUG } from "@/lib/planilha/format";
 import type { DashboardData } from "@/lib/planilha/data";
+import { filialIdValida, isUuid } from "@/lib/filial";
 import { Loader2, Plus, Trash2, Edit3, X, Save, TrendingUp, Target, DollarSign } from "lucide-react";
 
 interface MetaRow {
@@ -25,6 +26,9 @@ interface MetaRow {
   valor_projecao: number;
   data_inicio: string;
   status: string;
+  // colunas reais do banco (metas_individuais: mes date, status_meta text)
+  mes?: string;
+  status_meta?: string;
 }
 
 interface VendaRow {
@@ -61,7 +65,8 @@ export function GestaoMetas({ d }: { d: DashboardData }) {
 
   async function carregar() {
     setLoading(true);
-    const filialId = usuario?.filialId || null;
+    // 🔒 apenas UUID válido (código de loja "7537" quebra coluna uuid)
+    const filialId = isUuid(usuario?.filialId) ? usuario!.filialId : null;
 
     // Buscar UUIDs reais dos profiles
     let pQ = supabase.from("profiles").select("id, nome, filial_id").eq("ativo", true).order("nome");
@@ -77,7 +82,11 @@ export function GestaoMetas({ d }: { d: DashboardData }) {
     const { data: metasData } = await mQ;
     const metasRows: MetaRow[] = (metasData || []).map((m: any) => ({
       ...m,
-      vendedorNome: (profiles || []).find((p: any) => p.id === m.usuario_id)?.nome || "—",
+      // compat com a UI: banco usa user_id
+      usuario_id: m.user_id,
+      data_inicio: m.mes ?? m.data_inicio,
+      status: m.status_meta ?? m.status,
+      vendedorNome: (profiles || []).find((p: any) => p.id === m.user_id)?.nome || "—",
     })).filter((m: MetaRow) => nomeToUuid[m.vendedorNome]);
     setMetas(metasRows);
 
@@ -87,7 +96,8 @@ export function GestaoMetas({ d }: { d: DashboardData }) {
     const { data: vendasData } = await vQ;
     const vendasRows: VendaRow[] = (vendasData || []).map((v: any) => ({
       ...v,
-      vendedorNome: (profiles || []).find((p: any) => p.id === v.usuario_id)?.nome || "—",
+      usuario_id: v.user_id,
+      vendedorNome: (profiles || []).find((p: any) => p.id === v.user_id)?.nome || "—",
     })).filter((v: VendaRow) => nomeToUuid[v.vendedorNome]);
     setVendas(vendasRows);
 
@@ -95,9 +105,11 @@ export function GestaoMetas({ d }: { d: DashboardData }) {
   }
 
   async function salvarMeta(meta: Partial<MetaRow>) {
-    const filialId = usuario?.filialId || "7537";
+    const filialId = await filialIdValida(usuario?.filialId);
+    if (!filialId) { alert("Nenhuma filial ativa encontrada para o seu usuário."); return; }
     const payload = {
-      usuario_id: meta.usuario_id,
+      tenant_id: usuario?.empresaId,
+      user_id: meta.usuario_id,
       filial_id: filialId,
       equipe_id: meta.equipe_id || null,
       categoria: meta.categoria,
@@ -105,14 +117,15 @@ export function GestaoMetas({ d }: { d: DashboardData }) {
       valor_meta: Number(meta.valor_meta) || 0,
       valor_realizado: Number(meta.valor_realizado) || 0,
       valor_projecao: Number(meta.valor_projecao) || 0,
-      data_inicio: meta.data_inicio || new Date().toISOString().slice(0, 8) + "01",
-      status: meta.status || "em_andamento",
+      // colunas reais da tabela: mes (date) e status_meta (text)
+      mes: meta.data_inicio || new Date().toISOString().slice(0, 8) + "01",
+      status_meta: meta.status || "em_andamento",
     };
     if (meta.id) {
-      const { error } = await supabase.from("metas_individuais").update(payload).eq("id", meta.id);
+      const { error } = await (supabase as any).from("metas_individuais").update(payload).eq("id", meta.id);
       if (error) { alert("Erro: " + error.message); return; }
     } else {
-      const { error } = await supabase.from("metas_individuais").insert(payload);
+      const { error } = await (supabase as any).from("metas_individuais").insert(payload);
       if (error) { alert("Erro: " + error.message); return; }
     }
     setModalMeta(null);
@@ -127,9 +140,11 @@ export function GestaoMetas({ d }: { d: DashboardData }) {
   }
 
   async function salvarVenda(venda: Partial<VendaRow>) {
-    const filialId = usuario?.filialId || "7537";
+    const filialId = await filialIdValida(usuario?.filialId);
+    if (!filialId) { alert("Nenhuma filial ativa encontrada para o seu usuário."); return; }
     const payload = {
-      usuario_id: venda.usuario_id,
+      tenant_id: usuario?.empresaId,
+      user_id: venda.usuario_id,
       filial_id: filialId,
       equipe_id: venda.equipe_id || null,
       data: venda.data,
@@ -139,10 +154,10 @@ export function GestaoMetas({ d }: { d: DashboardData }) {
       observacao: venda.observacao || null,
     };
     if (venda.id) {
-      const { error } = await supabase.from("vendas_diarias").update(payload).eq("id", venda.id);
+      const { error } = await (supabase as any).from("vendas_diarias").update(payload).eq("id", venda.id);
       if (error) { alert("Erro: " + error.message); return; }
     } else {
-      const { error } = await supabase.from("vendas_diarias").insert(payload);
+      const { error } = await (supabase as any).from("vendas_diarias").insert(payload);
       if (error) { alert("Erro: " + error.message); return; }
     }
     setModalVenda(null);
@@ -407,7 +422,7 @@ function MetaModal({ meta, vendedores, onClose, onSave }: {
           </Field>
         </div>
         <div className="mt-4 flex gap-2">
-          <button onClick={() => onSave({ ...form, id: meta?.id })} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-500">
+          <button onClick={() => onSave({ ...form, id: meta?.id, valor_meta: Number(form.valor_meta) || 0, valor_realizado: Number(form.valor_realizado) || 0, valor_projecao: Number(form.valor_projecao) || 0 } as any)} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-500">
             <Save className="h-3.5 w-3.5" /> Salvar
           </button>
           <button onClick={onClose} className="rounded-lg border border-white/10 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-white/5">Cancelar</button>
@@ -471,7 +486,7 @@ function VendaModal({ venda, vendedores, onClose, onSave }: {
           </Field>
         </div>
         <div className="mt-4 flex gap-2">
-          <button onClick={() => onSave({ ...form, id: venda?.id })} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-500">
+          <button onClick={() => onSave({ ...form, id: venda?.id, valor_venda: Number(form.valor_venda) || 0, qtd_clientes: Number(form.qtd_clientes) || 0 } as any)} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-500">
             <Save className="h-3.5 w-3.5" /> Salvar
           </button>
           <button onClick={onClose} className="rounded-lg border border-white/10 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-white/5">Cancelar</button>

@@ -160,65 +160,71 @@ export type Database = {
       }
       profiles: {
         Row: {
+          active_tenant_id: string | null
           aprovado: boolean
           aprovado_em: string | null
           aprovado_por: string | null
           ativo: boolean
-          atualizado_em: string
+          atualizado_em: string | null
           avatar_url: string | null
           cargo: string | null
-          criado_em: string
-          email: string
+          company_id: string | null
+          criado_em: string | null
+          email: string | null
           equipe_id: string | null
           filial_id: string | null
           id: string
           iniciais: string | null
-          navbar_variant: string
-          nome: string
-          onboarding_completo: boolean
-          plano: string
+          navbar_variant: string | null
+          nome: string | null
+          onboarding_completo: boolean | null
+          plano: string | null
           telefone: string | null
           trial_expires_at: string | null
         }
         Insert: {
+          active_tenant_id?: string | null
           aprovado?: boolean
           aprovado_em?: string | null
           aprovado_por?: string | null
           ativo?: boolean
-          atualizado_em?: string
+          atualizado_em?: string | null
           avatar_url?: string | null
           cargo?: string | null
-          criado_em?: string
-          email: string
-          equipe_id?: string | null
-          filial_id?: string | null
-          id: string
-          iniciais?: string | null
-          navbar_variant?: string
-          nome: string
-          onboarding_completo?: boolean
-          plano?: string
-          telefone?: string | null
-          trial_expires_at?: string | null
-        }
-        Update: {
-          aprovado?: boolean
-          aprovado_em?: string | null
-          aprovado_por?: string | null
-          ativo?: boolean
-          atualizado_em?: string
-          avatar_url?: string | null
-          cargo?: string | null
-          criado_em?: string
-          email?: string
+          company_id?: string | null
+          criado_em?: string | null
+          email?: string | null
           equipe_id?: string | null
           filial_id?: string | null
           id?: string
           iniciais?: string | null
-          navbar_variant?: string
-          nome?: string
-          onboarding_completo?: boolean
-          plano?: string
+          navbar_variant?: string | null
+          nome?: string | null
+          onboarding_completo?: boolean | null
+          plano?: string | null
+          telefone?: string | null
+          trial_expires_at?: string | null
+        }
+        Update: {
+          active_tenant_id?: string | null
+          aprovado?: boolean
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          ativo?: boolean
+          atualizado_em?: string | null
+          avatar_url?: string | null
+          cargo?: string | null
+          company_id?: string | null
+          criado_em?: string | null
+          email?: string | null
+          equipe_id?: string | null
+          filial_id?: string | null
+          id?: string
+          iniciais?: string | null
+          navbar_variant?: string | null
+          nome?: string | null
+          onboarding_completo?: boolean | null
+          plano?: string | null
           telefone?: string | null
           trial_expires_at?: string | null
         }
@@ -227,41 +233,47 @@ export type Database = {
       quick_links: {
         Row: {
           ativo: boolean
-          atualizado_em: string
-          cor: string
-          criado_em: string
+          categoria: string | null
+          cor: string | null
           criado_por: string | null
-          icone: string
+          created_at: string
+          icone: string | null
           id: string
           label: string
           ordem: number
-          perfis_visiveis: Database["public"]["Enums"]["app_role"][]
+          perfis_visiveis: string[] | null
+          tenant_id: string | null
+          updated_at: string
           url: string
         }
         Insert: {
           ativo?: boolean
-          atualizado_em?: string
-          cor?: string
-          criado_em?: string
+          categoria?: string | null
+          cor?: string | null
           criado_por?: string | null
-          icone?: string
+          created_at?: string
+          icone?: string | null
           id?: string
           label: string
           ordem?: number
-          perfis_visiveis?: Database["public"]["Enums"]["app_role"][]
+          perfis_visiveis?: string[] | null
+          tenant_id?: string | null
+          updated_at?: string
           url: string
         }
         Update: {
           ativo?: boolean
-          atualizado_em?: string
-          cor?: string
-          criado_em?: string
+          categoria?: string | null
+          cor?: string | null
           criado_por?: string | null
-          icone?: string
+          created_at?: string
+          icone?: string | null
           id?: string
           label?: string
           ordem?: number
-          perfis_visiveis?: Database["public"]["Enums"]["app_role"][]
+          perfis_visiveis?: string[] | null
+          tenant_id?: string | null
+          updated_at?: string
           url?: string
         }
         Relationships: []
@@ -356,54 +368,57 @@ export type Database = {
       metas_individuais: {
         Row: {
           id: string
-          usuario_id: string
+          tenant_id: string | null
+          user_id: string
           filial_id: string | null
-          periodo: string
+          mes: string | null
+          periodo: string | null
           categoria: string
-          valor_meta: number
-          valor_realizado: number
-          valor_projecao: number
-          data_inicio: string
-          data_fim: string | null
-          status: string
+          valor_meta: number | null
+          valor_realizado: number | null
+          valor_projecao: number | null
+          status_meta: string | null
           observacoes: string | null
-          criado_por: string | null
-          criado_em: string
-          atualizado_em: string
+          equipe_id: string | null
+          company_id: string | null
+          created_at: string
+          updated_at: string
         }
         Insert: {
           id?: string
-          usuario_id: string
+          tenant_id?: string | null
+          user_id: string
           filial_id?: string | null
+          mes?: string | null
           periodo?: string
           categoria?: string
           valor_meta?: number
           valor_realizado?: number
           valor_projecao?: number
-          data_inicio?: string
-          data_fim?: string | null
-          status?: string
+          status_meta?: string
           observacoes?: string | null
-          criado_por?: string | null
-          criado_em?: string
-          atualizado_em?: string
+          equipe_id?: string | null
+          company_id?: string | null
+          created_at?: string
+          updated_at?: string
         }
         Update: {
           id?: string
-          usuario_id?: string
+          tenant_id?: string | null
+          user_id?: string
           filial_id?: string | null
+          mes?: string | null
           periodo?: string
           categoria?: string
           valor_meta?: number
           valor_realizado?: number
           valor_projecao?: number
-          data_inicio?: string
-          data_fim?: string | null
-          status?: string
+          status_meta?: string
           observacoes?: string | null
-          criado_por?: string | null
-          criado_em?: string
-          atualizado_em?: string
+          equipe_id?: string | null
+          company_id?: string | null
+          created_at?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -452,42 +467,49 @@ export type Database = {
       vendas_diarias: {
         Row: {
           id: string
-          usuario_id: string
+          tenant_id: string | null
+          user_id: string
           filial_id: string | null
           data: string
           categoria: string
-          valor_venda: number
-          qtd_clientes: number
-          ticket_medio: number
+          valor_venda: number | null
+          qtd_clientes: number | null
+          ticket_medio: number | null
           observacao: string | null
-          criado_em: string
-          atualizado_em: string
+          equipe_id: string | null
+          company_id: string | null
+          created_at: string
+          updated_at: string
         }
         Insert: {
           id?: string
-          usuario_id: string
+          tenant_id?: string | null
+          user_id: string
           filial_id?: string | null
           data: string
           categoria?: string
           valor_venda?: number
           qtd_clientes?: number
-          ticket_medio?: number
           observacao?: string | null
-          criado_em?: string
-          atualizado_em?: string
+          equipe_id?: string | null
+          company_id?: string | null
+          created_at?: string
+          updated_at?: string
         }
         Update: {
           id?: string
-          usuario_id?: string
+          tenant_id?: string | null
+          user_id?: string
           filial_id?: string | null
           data?: string
           categoria?: string
           valor_venda?: number
           qtd_clientes?: number
-          ticket_medio?: number
           observacao?: string | null
-          criado_em?: string
-          atualizado_em?: string
+          equipe_id?: string | null
+          company_id?: string | null
+          created_at?: string
+          updated_at?: string
         }
         Relationships: []
       }

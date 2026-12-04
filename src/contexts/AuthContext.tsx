@@ -66,7 +66,8 @@ async function carregarUsuario(session: Session | null): Promise<Usuario | null>
     iniciais: profile?.iniciais || iniciaisDe(nome),
     perfil,
     ativo: profile?.ativo ?? true,
-    empresaId: "e-demo",
+    // tenant real do usuário (usado como tenant_id em INSERTs — exigido pelo RLS)
+    empresaId: (profile as any)?.active_tenant_id || "e-demo",
     filialId: profile?.filial_id || undefined,
     equipeId: profile?.equipe_id || undefined,
     telefone: profile?.telefone || undefined,

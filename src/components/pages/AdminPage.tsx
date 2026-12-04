@@ -9,6 +9,7 @@ import {
   salvarQuickLink, excluirQuickLink, listarAuditoria,
 } from "@/lib/admin.functions";
 import { useServerFn } from "@tanstack/react-start";
+import { isUuid } from "@/lib/filial";
 import { Copy, Trash2, Plus, Send, Power, MessageCircle, Instagram, Facebook, Twitter, Youtube, Send as Telegram, Link as LinkIcon, History, RefreshCw, Plug, KeyRound } from "lucide-react";
 import { IntegracoesTab } from "@/components/admin/IntegracoesTab";
 import CredenciaisMatriculaTab from "@/components/admin/CredenciaisMatriculaTab";
@@ -53,7 +54,8 @@ export default function AdminPage() {
     excluirLink: useServerFn(excluirQuickLink),
   };
 
-  const filialId = usuario?.perfil === "admin" ? filialFiltro : undefined;
+  // 🔒 apenas UUID válido — código de loja ("7537") quebra coluna uuid
+  const filialId = usuario?.perfil === "admin" && isUuid(filialFiltro) ? filialFiltro : undefined;
 
   const reload = async () => {
     setLoading(true);
@@ -257,7 +259,8 @@ function ConvitesTab({ invites, onCriar, onRevogar }: {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const link = await onCriar({ ...form, filial_id: "f-7537", equipe_id: "eq-1" });
+    // filial_id/equipe_id: o gestor atribui depois; colunas uuid do banco (não usar códigos)
+    const link = await onCriar({ ...form, filial_id: null, equipe_id: null });
     if (link) { setLastLink(link); setForm({ email: "", nome: "", perfil: "vendedor", cargo: "" }); }
   };
 

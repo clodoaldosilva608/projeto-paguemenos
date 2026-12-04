@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from "react";
 import { useAuth } from "./AuthContext";
+import { isUuid } from "@/lib/filial";
 
 interface FilialContextValue {
   /** "todas" ou ID da filial selecionada */
@@ -24,14 +25,18 @@ export function FilialProvider({ children }: { children: ReactNode }) {
 
   const [filialSelecionada, setFilialSelecionadaState] = useState<string>(() => {
     if (typeof window === "undefined") return "todas";
-    return localStorage.getItem(STORAGE_KEY) || "todas";
+    // 🔒 Sanear: valor salvo deve ser "todas" ou um UUID de filial válido.
+    // Códigos de loja ("7537") quebram queries uuid (invalid input syntax).
+    const salvo = localStorage.getItem(STORAGE_KEY);
+    return salvo === "todas" || isUuid(salvo) ? (salvo as string) : "todas";
   });
 
-  // Se não for admin, forçar a filial do usuário
+  // Se não for admin, forçar a filial do usuário (somente se for um UUID válido)
   useEffect(() => {
-    if (usuario && !podeVerTodas && usuario.filialId) {
-      setFilialSelecionadaState(usuario.filialId);
-      localStorage.setItem(STORAGE_KEY, usuario.filialId);
+    const minhaFilial = usuario?.filialId;
+    if (usuario && !podeVerTodas && minhaFilial && isUuid(minhaFilial)) {
+      setFilialSelecionadaState(minhaFilial);
+      localStorage.setItem(STORAGE_KEY, minhaFilial);
     }
     // Admin começa com "todas" se não houver seleção salva
     if (podeVerTodas && !localStorage.getItem(STORAGE_KEY)) {
@@ -40,6 +45,8 @@ export function FilialProvider({ children }: { children: ReactNode }) {
   }, [podeVerTodas, usuario]);
 
   const setFilialSelecionada = useCallback((id: string) => {
+    // 🔒 aceitar apenas "todas" ou UUID válido (filiais.id é uuid)
+    if (id !== "todas" && !isUuid(id)) return;
     setFilialSelecionadaState(id);
     localStorage.setItem(STORAGE_KEY, id);
   }, []);

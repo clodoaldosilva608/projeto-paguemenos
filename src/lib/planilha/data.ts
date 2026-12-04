@@ -2,6 +2,7 @@
 // Usa Supabase em vez de Drizzle. Mantém IDs numéricos para compatibilidade com componentes visuais.
 
 import { supabase } from "@/integrations/supabase/client";
+import { isUuid } from "@/lib/filial";
 import { CATEGORIAS, CATEGORIA_PARA_SLUG, SLUG_PARA_CATEGORIA, type Categoria } from "./format";
 
 // Re-exports para compatibilidade com componentes do zip (que importam de data.ts)
@@ -152,7 +153,9 @@ export async function getDashboardData(
   const filtros = resolveFilters(input);
   const antFiltro = periodoAnterior(filtros);
   const isAdmin = args.usuario?.perfil === "admin";
-  const filialId = isAdmin ? (args.filialFiltro ?? null) : (args.usuario?.filialId ?? null);
+  // 🔒 apenas UUID válido — código de loja ("7537") quebra colunas uuid
+  const rawFilial = isAdmin ? (args.filialFiltro ?? null) : (args.usuario?.filialId ?? null);
+  const filialId = isUuid(rawFilial) ? rawFilial : null;
 
   // 1) Profiles
   let pQ = supabase.from("profiles").select("id, nome, email, cargo, filial_id, ativo").eq("ativo", true).order("nome");
@@ -167,16 +170,16 @@ export async function getDashboardData(
   profiles.forEach((p) => nomeDe.set(uuidToNum.get(p.id)!, p.nome));
 
   // 2) Vendas
-  let vQ = supabase.from("vendas_diarias").select("id, data, usuario_id, categoria, valor_venda, qtd_clientes").order("data");
+  let vQ = supabase.from("vendas_diarias").select("id, data, user_id, categoria, valor_venda, qtd_clientes").order("data");
   if (filialId) vQ = vQ.eq("filial_id", filialId);
   const { data: vD, error: eV } = await vQ;
   if (eV) throw new Error(eV.message);
 
   let vc = 1;
   const todas: VendaRow[] = (vD || [])
-    .filter((v: any) => uuidToNum.has(v.usuario_id))
+    .filter((v: any) => uuidToNum.has(v.user_id))
     .map((v: any) => {
-      const num = uuidToNum.get(v.usuario_id)!;
+      const num = uuidToNum.get(v.user_id)!;
       const clientes = Number(v.qtd_clientes || 0);
       const valor = Number(v.valor_venda || 0);
       return {
@@ -189,7 +192,7 @@ export async function getDashboardData(
 
   // 3) Metas
   let mQ = supabase.from("metas_individuais")
-    .select("id, usuario_id, categoria, periodo, valor_meta, valor_realizado, valor_projecao")
+    .select("id, user_id, categoria, periodo, valor_meta, valor_realizado, valor_projecao")
     .eq("periodo", "mensal");
   if (filialId) mQ = mQ.eq("filial_id", filialId);
   const { data: mD, error: eM } = await mQ;
@@ -197,9 +200,9 @@ export async function getDashboardData(
 
   let mc = 1;
   const indicadoresTodos: IndicadorRow[] = (mD || [])
-    .filter((m: any) => uuidToNum.has(m.usuario_id))
+    .filter((m: any) => uuidToNum.has(m.user_id))
     .map((m: any) => {
-      const num = uuidToNum.get(m.usuario_id)!;
+      const num = uuidToNum.get(m.user_id)!;
       const meta = Number(m.valor_meta || 0);
       const realizado = Number(m.valor_realizado || 0);
       return {

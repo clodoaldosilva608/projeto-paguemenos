@@ -1,4 +1,5 @@
 import { useAuth } from "@/contexts/AuthContext";
+import { isUuid } from "@/lib/filial";
 
 /**
  * Hook que retorna o filial_id do usuário logado.
@@ -17,8 +18,8 @@ export function useFilialFilter(): string | undefined {
     return undefined;
   }
 
-  // Demais perfis veem apenas dados da sua filial
-  return usuario?.filialId;
+  // Demais perfis veem apenas dados da sua filial (somente com UUID válido)
+  return isUuid(usuario?.filialId) ? usuario!.filialId : undefined;
 }
 
 /**

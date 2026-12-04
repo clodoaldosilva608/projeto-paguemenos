@@ -183,7 +183,13 @@ export const salvarQuickLink = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await ensureAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const payload = { ...data, atualizado_em: new Date().toISOString(), criado_por: context.userId };
+    // 🔒 quick_links é tenant-scoped: resolver active_tenant_id do admin
+    const { data: prof } = await context.supabase
+      .from("profiles")
+      .select("active_tenant_id")
+      .eq("id", context.userId)
+      .maybeSingle();
+    const payload = { ...data, tenant_id: prof?.active_tenant_id ?? null, updated_at: new Date().toISOString(), criado_por: context.userId };
     if (data.id) {
       const { data: before } = await supabaseAdmin.from("quick_links").select("*").eq("id", data.id).maybeSingle();
       const { error } = await supabaseAdmin.from("quick_links").update(payload).eq("id", data.id);

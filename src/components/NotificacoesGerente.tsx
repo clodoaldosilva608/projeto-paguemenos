@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFilial } from "@/contexts/FilialContext";
+import { isUuid } from "@/lib/filial";
 import { Bell, AlertTriangle, Megaphone, CheckSquare, X, ChevronDown, ChevronUp } from "lucide-react";
 
 interface Notificacao {
@@ -38,7 +39,9 @@ export default function NotificacoesGerente() {
       const isAdmin = usuario?.perfil === "admin";
       const isGerente = usuario?.perfil === "gerente";
       const isSupervisor = usuario?.perfil === "supervisor";
-      const filialId = isAdmin ? filialFiltro : (isGerente || isSupervisor ? usuario?.filialId : undefined);
+      const filialId = isAdmin
+        ? (isUuid(filialFiltro) ? filialFiltro : undefined)
+        : (isGerente || isSupervisor ? usuario?.filialId : undefined);
       const equipeId = undefined; // não filtramos mais por equipe — modelo filial=loja
 
       // 1. Buscar vendedores com metas abaixo de 50%
@@ -56,7 +59,7 @@ export default function NotificacoesGerente() {
       const vendedorIds = (roles || []).filter((r: any) => profileIds.has(r.user_id)).map((r: any) => r.user_id);
 
       let metasQuery = (supabase as any).from("metas_individuais")
-        .select("usuario_id, valor_meta, valor_realizado, categoria")
+        .select("user_id, valor_meta, valor_realizado, categoria")
         .eq("periodo", "mensal")
         .eq("categoria", "faturamento");
       if (filialId) {
@@ -66,9 +69,9 @@ export default function NotificacoesGerente() {
 
       const profileMap = new Map((profiles || []).map((p: any) => [p.id, p.nome]));
       const vendedoresBaixo = (metas || [])
-        .filter((m: any) => vendedorIds.includes(m.usuario_id) && m.valor_meta > 0)
+        .filter((m: any) => vendedorIds.includes(m.user_id) && m.valor_meta > 0)
         .map((m: any) => ({
-          nome: profileMap.get(m.usuario_id) || "Vendedor",
+          nome: profileMap.get(m.user_id) || "Vendedor",
           pct: (Number(m.valor_realizado) / Number(m.valor_meta)) * 100,
         }))
         .filter((v: any) => v.pct < 50);
@@ -83,11 +86,8 @@ export default function NotificacoesGerente() {
         });
       }
 
-      // 2. Buscar campanhas ativas (filtrar por filial se selecionada)
-      let campanhasQuery = (supabase as any).from("campanhas").select("nome").eq("status", "ativa");
-      if (filialId) {
-        campanhasQuery = campanhasQuery.eq("filial_id", filialId);
-      }
+      // 2. Buscar campanhas ativas (campanhas não possui coluna filial_id — lista global)
+      const campanhasQuery = (supabase as any).from("campanhas").select("nome").eq("status", "ativa");
       const { data: campanhas } = await campanhasQuery;
 
       if (campanhas && campanhas.length > 0) {
@@ -102,13 +102,13 @@ export default function NotificacoesGerente() {
 
       // 3. Buscar vendas diárias lançadas hoje (filtrar por filial)
       const hoje = new Date().toISOString().slice(0, 10);
-      let vendasQuery = (supabase as any).from("vendas_diarias").select("usuario_id").eq("data", hoje);
+      let vendasQuery = (supabase as any).from("vendas_diarias").select("user_id").eq("data", hoje);
       if (filialId) {
         vendasQuery = vendasQuery.eq("filial_id", filialId);
       }
       const { data: vendasHoje } = await vendasQuery;
 
-      const vendedoresComVendaHoje = new Set((vendasHoje || []).map((v: any) => v.usuario_id));
+      const vendedoresComVendaHoje = new Set((vendasHoje || []).map((v: any) => v.user_id));
       const vendedoresSemVenda = vendedorIds.filter((id: string) => !vendedoresComVendaHoje.has(id));
       const nomesSemVenda = vendedoresSemVenda.map((id: string) => profileMap.get(id)).filter(Boolean);
 

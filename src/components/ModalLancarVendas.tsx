@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { filialIdValida } from "@/lib/filial";
 import {
   X, Save, Trash2, Plus, Calendar, DollarSign, Users, TrendingUp,
   Package, Tag, Target, AlertCircle, Edit3,
@@ -58,7 +59,7 @@ export default function ModalLancarVendas({ aberto, onClose, onSalvou }: Props) 
       const { data, error } = await supabase
         .from("vendas_diarias")
         .select("*")
-        .eq("usuario_id", usuario.id)
+        .eq("user_id", usuario.id)
         .order("data", { ascending: false })
         .limit(100);
       if (error) throw new Error(error.message);
@@ -79,9 +80,16 @@ export default function ModalLancarVendas({ aberto, onClose, onSalvou }: Props) 
     setSalvando(true);
     try {
       // Sempre INSERT — funcionários podem lançar múltiplas vendas por dia/categoria
+      const filialId = await filialIdValida(usuario.filialId);
+      if (!filialId) {
+        toast.error("Nenhuma filial ativa encontrada para o seu usuário. Contate o gestor.");
+        setSalvando(false);
+        return;
+      }
       const { error } = await supabase.from("vendas_diarias").insert({
-        usuario_id: usuario.id,
-        filial_id: usuario.filialId || "7537",
+        tenant_id: usuario.empresaId,
+        user_id: usuario.id,
+        filial_id: filialId,
         data: form.data,
         categoria: form.categoria,
         valor_venda: form.valor_venda,

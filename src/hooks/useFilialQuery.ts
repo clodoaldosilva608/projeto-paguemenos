@@ -1,5 +1,6 @@
 import { useFilial } from "@/contexts/FilialContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { isUuid } from "@/lib/filial";
 
 /**
  * Hook que retorna o filtro de filial para usar em queries Supabase.
@@ -28,9 +29,9 @@ export function useFilialQuery() {
     return { filialId: undefined, equipeId: undefined };
   }
 
-  // Admin com filial específica selecionada → filtra por filial_id
+  // Admin com filial específica selecionada → filtra por filial_id (só com UUID válido)
   if (isAdmin && !isTodasFiliais) {
-    return { filialId: filialFiltro, equipeId: undefined };
+    return { filialId: isUuid(filialFiltro) ? filialFiltro : undefined, equipeId: undefined };
   }
 
   // Gerente → filtra por equipe_id (sua equipe)
@@ -39,5 +40,5 @@ export function useFilialQuery() {
   }
 
   // Supervisor/Vendedor/Farmacêutica → filtra por filial_id (sua filial)
-  return { filialId: usuario?.filialId, equipeId: undefined };
+  return { filialId: isUuid(usuario?.filialId) ? usuario!.filialId : undefined, equipeId: undefined };
 }

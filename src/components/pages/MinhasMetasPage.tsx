@@ -18,7 +18,7 @@ export default function MinhasMetasPage() {
       const { data, error } = await (supabase as any)
         .from("metas_individuais")
         .select("*")
-        .eq("usuario_id", usuario.id)
+        .eq("user_id", usuario.id)
         .order("categoria, periodo");
       if (error) throw error;
       setMetas(data || []);

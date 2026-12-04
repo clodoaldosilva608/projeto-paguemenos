@@ -15,7 +15,7 @@ export default function RelatorioVendasPage() {
     (async () => {
       setLoading(true);
       try {
-        const { data } = await (supabase as any).from("metas_individuais").select("*").eq("usuario_id", usuario.id).order("periodo, categoria");
+        const { data } = await (supabase as any).from("metas_individuais").select("*").eq("user_id", usuario.id).order("periodo, categoria");
         setMetas(data || []);
       } catch {} finally { setLoading(false); }
     })();

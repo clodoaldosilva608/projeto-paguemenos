@@ -36,7 +36,7 @@ export default function IAPage() {
         const { data } = await (supabase as any)
           .from("metas_individuais")
           .select("*")
-          .eq("usuario_id", user.id);
+          .eq("user_id", user.id);
         const metas = data || [];
         const gerados: Insight[] = [];
 

@@ -14,7 +14,7 @@ export const Route = createFileRoute("/admin/vendas")({
 
 interface Venda {
   id: string;
-  usuario_id: string;
+  user_id: string;
   data: string;
   categoria: string | null;
   valor_venda: number | null;
@@ -25,12 +25,12 @@ interface Venda {
 
 const columns: Column<Venda>[] = [
   {
-    key: "usuario_id",
+    key: "user_id",
     label: "Usuário",
     sortable: true,
     render: (r) => (
       <span className="font-mono text-xs text-slate-600 dark:text-slate-300">
-        {String(r.usuario_id).slice(0, 8)}...
+        {String(r.user_id).slice(0, 8)}...
       </span>
     ),
   },
@@ -75,7 +75,7 @@ const columns: Column<Venda>[] = [
 ];
 
 const fields: FormField[] = [
-  { key: "usuario_id", label: "Usuário ID", type: "text", required: true, placeholder: "UUID do usuário" },
+  { key: "user_id", label: "Usuário ID", type: "text", required: true, placeholder: "UUID do usuário" },
   { key: "data", label: "Data", type: "date", required: true },
   {
     key: "categoria",

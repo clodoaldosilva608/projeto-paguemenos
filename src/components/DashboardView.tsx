@@ -37,8 +37,8 @@ export default function DashboardView() {
       setLoading(true);
       try {
         const [metasRes, vendasRes] = await Promise.all([
-          (supabase as any).from("metas_individuais").select("*").eq("usuario_id", usuario.id).order("categoria, periodo"),
-          (supabase as any).from("vendas_diarias").select("*").eq("usuario_id", usuario.id).order("data", { ascending: false }),
+          (supabase as any).from("metas_individuais").select("*").eq("user_id", usuario.id).order("categoria, periodo"),
+          (supabase as any).from("vendas_diarias").select("*").eq("user_id", usuario.id).order("data", { ascending: false }),
         ]);
         if (metasRes.error) throw metasRes.error;
         if (vendasRes.error) throw vendasRes.error;
@@ -243,7 +243,7 @@ export default function DashboardView() {
                 const { data } = await (supabase as any)
                   .from("metas_individuais")
                   .select("*")
-                  .eq("usuario_id", usuario.id)
+                  .eq("user_id", usuario.id)
                   .order("categoria, periodo");
                 setMetas(data || []);
               } catch {}

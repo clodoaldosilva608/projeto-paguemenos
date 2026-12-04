@@ -14,23 +14,23 @@ export const Route = createFileRoute("/admin/metas")({
 
 interface Meta {
   id: string;
-  usuario_id: string;
+  user_id: string;
   categoria: string | null;
   periodo: string | null;
   valor_meta: number | null;
   valor_realizado: number | null;
   valor_projecao: number | null;
-  data_inicio: string;
+  mes: string;
 }
 
 const columns: Column<Meta>[] = [
   {
-    key: "usuario_id",
+    key: "user_id",
     label: "Usuário",
     sortable: true,
     render: (r) => (
       <span className="font-mono text-xs text-slate-600 dark:text-slate-300">
-        {String(r.usuario_id).slice(0, 8)}...
+        {String(r.user_id).slice(0, 8)}...
       </span>
     ),
   },
@@ -79,15 +79,15 @@ const columns: Column<Meta>[] = [
         : "—",
   },
   {
-    key: "data_inicio",
-    label: "Início",
+    key: "mes",
+    label: "Mês",
     sortable: true,
-    render: (r) => (r.data_inicio ? new Date(r.data_inicio).toLocaleDateString("pt-BR") : "—"),
+    render: (r) => (r.mes ? new Date(r.mes).toLocaleDateString("pt-BR") : "—"),
   },
 ];
 
 const fields: FormField[] = [
-  { key: "usuario_id", label: "Usuário ID", type: "text", required: true, placeholder: "UUID do usuário" },
+  { key: "user_id", label: "Usuário ID", type: "text", required: true, placeholder: "UUID do usuário" },
   {
     key: "categoria",
     label: "Categoria",
@@ -115,7 +115,7 @@ const fields: FormField[] = [
   { key: "valor_meta", label: "Valor da Meta", type: "number", required: true, placeholder: "0.00" },
   { key: "valor_realizado", label: "Valor Realizado", type: "number", placeholder: "0.00" },
   { key: "valor_projecao", label: "Valor Projeção", type: "number", placeholder: "0.00" },
-  { key: "data_inicio", label: "Data de Início", type: "date", required: true },
+  { key: "mes", label: "Mês (1º dia)", type: "date", required: true },
 ];
 
 function AdminMetas() {

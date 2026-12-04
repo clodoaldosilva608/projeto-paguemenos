@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFilial } from "@/contexts/FilialContext";
+import { isUuid } from "@/lib/filial";
 import {
   Users2, Edit3, X, Save, Crown, AlertCircle, CheckCircle2,
   TrendingUp, Calendar, User, Package, Tag, Percent,
@@ -61,7 +62,9 @@ export default function DashboardAdminPage({ onImpersonate }: { onImpersonate?: 
   const isSupervisor = usuario?.perfil === "supervisor";
   // Admin: filialFiltro do contexto (undefined se "Todas", ou ID da filial)
   // Gerente/Supervisor: filial_id do próprio usuário (sua loja)
-  const filialId = isAdmin ? filialFiltro : (isGerente || isSupervisor ? usuario?.filialId : undefined);
+  // 🔒 só filtra com UUID válido — nunca código de loja ("7537")
+  const rawFilialId = isAdmin ? filialFiltro : (isGerente || isSupervisor ? usuario?.filialId : undefined);
+  const filialId = isUuid(rawFilialId) ? rawFilialId : undefined;
   const equipeId = undefined; // não filtramos mais por equipe — modelo filial=loja
 
   useEffect(() => {
@@ -94,8 +97,8 @@ export default function DashboardAdminPage({ onImpersonate }: { onImpersonate?: 
       // Buscar metas
       let metasQuery = supabase
         .from("metas_individuais")
-        .select("usuario_id, categoria, periodo, valor_meta, valor_realizado, valor_projecao")
-        .eq("data_inicio", PERIODO_INICIO);
+        .select("user_id, categoria, periodo, valor_meta, valor_realizado, valor_projecao")
+        .eq("mes", PERIODO_INICIO); // coluna real é `mes` (date)
       if (filialId) {
         // Filtra metas por filial_id (não mais por equipe_id)
         metasQuery = metasQuery.eq("filial_id", filialId);
@@ -106,8 +109,8 @@ export default function DashboardAdminPage({ onImpersonate }: { onImpersonate?: 
       const rolesMap = new Map((roles ?? []).map((r) => [r.user_id, r.role]));
       const metasPorUser = new Map<string, MetaVendedor["categorias"]>();
       for (const m of metas ?? []) {
-        if (!metasPorUser.has(m.usuario_id)) metasPorUser.set(m.usuario_id, {});
-        const cat = metasPorUser.get(m.usuario_id)!;
+        if (!metasPorUser.has(m.user_id)) metasPorUser.set(m.user_id, {});
+        const cat = metasPorUser.get(m.user_id)!;
         const catKey = m.categoria as keyof typeof cat;
         if (!cat[catKey]) cat[catKey] = { meta: 0, realizado: 0, projecao: 0 };
         if (m.periodo === "mensal") {
@@ -126,9 +129,9 @@ export default function DashboardAdminPage({ onImpersonate }: { onImpersonate?: 
         })
         .map((p) => ({
           usuario_id: p.id,
-          nome: p.nome,
-          email: p.email,
-          iniciais: p.iniciais || p.nome.slice(0, 2).toUpperCase(),
+          nome: p.nome || "",
+          email: p.email || "",
+          iniciais: p.iniciais || (p.nome || "").slice(0, 2).toUpperCase(),
           perfil: "vendedor",
           cargo: p.cargo,
           filial_id: p.filial_id,
@@ -425,12 +428,11 @@ export default function DashboardAdminPage({ onImpersonate }: { onImpersonate?: 
                       valor_meta: vals.meta,
                       valor_realizado: vals.realizado,
                       valor_projecao: vals.projecao,
-                      atualizado_em: new Date().toISOString(),
                     })
-                    .eq("usuario_id", selected.usuario_id)
+                    .eq("user_id", selected.usuario_id)
                     .eq("periodo", "mensal")
                     .eq("categoria", cat)
-                    .eq("data_inicio", PERIODO_INICIO);
+                    .eq("mes", PERIODO_INICIO);
                   if (e1) throw new Error(e1.message);
 
                   // Atualizar diária
@@ -439,12 +441,11 @@ export default function DashboardAdminPage({ onImpersonate }: { onImpersonate?: 
                       .from("metas_individuais")
                       .update({
                         valor_meta: vals.meta_diaria,
-                        atualizado_em: new Date().toISOString(),
                       })
-                      .eq("usuario_id", selected.usuario_id)
+                      .eq("user_id", selected.usuario_id)
                       .eq("periodo", "diaria")
                       .eq("categoria", cat)
-                      .eq("data_inicio", PERIODO_INICIO);
+                      .eq("mes", PERIODO_INICIO);
                   }
                 }
                 toast.success("Metas atualizadas!");

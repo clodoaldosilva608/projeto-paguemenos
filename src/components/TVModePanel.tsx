@@ -25,6 +25,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { brlMoeda, pct as fmtPct } from "@/utils/format";
+import { isUuid } from "@/lib/filial";
 import { useServerFn } from "@tanstack/react-start";
 import { buscarEmailPorMatricula } from "@/lib/login-matricula.functions";
 
@@ -173,9 +174,9 @@ async function carregarResumoLoja(filtro: FiltroPeriodo, filialId?: string): Pro
   const dataInicioMeta = inicio.slice(0, 8) + "01";
   let metasQuery = supabase
     .from("metas_individuais")
-    .select("usuario_id, categoria, periodo, valor_meta, valor_realizado, valor_projecao, data_inicio")
+    .select("user_id, categoria, periodo, valor_meta, valor_realizado, valor_projecao")
     .eq("periodo", "mensal")
-    .eq("data_inicio", dataInicioMeta);
+    .eq("mes", dataInicioMeta); // coluna real é `mes` (date)
 
   // Filtrar por filial se fornecido (gerente/supervisor veem apenas sua filial)
   if (filialId) {
@@ -189,7 +190,7 @@ async function carregarResumoLoja(filtro: FiltroPeriodo, filialId?: string): Pro
 
   const porUsuario = new Map<string, VendedorTV>();
   for (const m of lista) {
-    const uid = m.usuario_id as string;
+    const uid = m.user_id as string;
     const meta = Number(m.valor_meta ?? 0);
     const realizadoBase = Number(m.valor_realizado ?? 0);
     const projecao = Number(m.valor_projecao ?? 0);
@@ -219,7 +220,7 @@ async function carregarResumoLoja(filtro: FiltroPeriodo, filialId?: string): Pro
   if (!ehMesCheio || filtro.modo === "anterior") {
     let vendasQuery = supabase
       .from("vendas_diarias")
-      .select("usuario_id, categoria, data, valor_venda")
+      .select("user_id, categoria, data, valor_venda")
       .gte("data", inicio)
       .lte("data", fim);
     if (filialId) {
@@ -231,7 +232,7 @@ async function carregarResumoLoja(filtro: FiltroPeriodo, filialId?: string): Pro
       console.warn("[TV] Falha ao buscar vendas_diarias:", vendasErr.message);
     } else if (vendas) {
       for (const venda of vendas) {
-        const uid = venda.usuario_id as string;
+        const uid = venda.user_id as string;
         const valor = Number(venda.valor_venda ?? 0);
         const cat = (venda.categoria as string) || "faturamento";
         if (!porUsuario.has(uid)) {
@@ -637,9 +638,11 @@ export default function TVModePanel({ onClose, standalone = false }: TVModePanel
       setErro(null);
       try {
         // Admin usa seletor global (filialFiltro); gerente/supervisor usa sua filial
-        const filialId = usuario.perfil === "admin"
-          ? (localStorage.getItem("orion-filial-selecionada") === "todas" ? undefined : localStorage.getItem("orion-filial-selecionada") || undefined)
+        // 🔒 apenas UUID válido — código de loja ("7537") quebra coluna uuid
+        const salvoFilial = usuario.perfil === "admin"
+          ? localStorage.getItem("orion-filial-selecionada")
           : usuario.filialId;
+        const filialId = salvoFilial && salvoFilial !== "todas" && isUuid(salvoFilial) ? salvoFilial : undefined;
         const r = await carregarResumoLoja(filtro, filialId || undefined);
         setResumo(r);
         setUltimaAtualizacao(new Date());

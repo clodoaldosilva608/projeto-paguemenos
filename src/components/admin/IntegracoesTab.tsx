@@ -452,7 +452,11 @@ function QuickLinksCard() {
     if (!novoLabel || !novoUrl) return;
     const { data: existing } = await supabase.from("quick_links").select("id");
     const ordem = (existing?.length || 0) + 1;
-    await supabase.from("quick_links").insert({ label: novoLabel, url: novoUrl, icone: novoIcone, cor: novoCor, ativo: true, ordem });
+    // 🔒 quick_links tem RLS por tenant — incluir tenant_id do usuário
+    await supabase.from("quick_links").insert({
+      tenant_id: usuario?.empresaId,
+      label: novoLabel, url: novoUrl, icone: novoIcone, cor: novoCor, ativo: true, ordem,
+    });
     setNovoLabel(""); setNovoUrl("");
     toast.success("Link adicionado!");
     void carregar();

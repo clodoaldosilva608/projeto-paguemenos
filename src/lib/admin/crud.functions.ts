@@ -79,20 +79,20 @@ const BULK_DELETABLE = [
 // 🔒 Whitelist de colunas permitidas por tabela (Fase 3 da auditoria, 2026-08-04)
 // Previne mass assignment e injeção de coluna via searchColumns/filters/data.
 const ALLOWED_COLUMNS: Record<string, string[]> = {
-  profiles: ["id", "nome", "email", "filial_id", "equipe_id", "company_id", "aprovado", "aprovado_por", "aprovado_em", "cargo", "telefone", "criado_em", "atualizado_em", "credencial_atualizada", "plano", "trial_expires_at", "onboarding_completo"],
+  profiles: ["id", "full_name", "phone", "active_tenant_id", "preferences", "filial_id", "equipe_id", "avatar_url", "onboarding_completo", "iniciais", "cargo", "plano", "aprovado", "navbar_variant", "company_id", "email", "nome", "ativo", "trial_expires_at", "criado_em", "atualizado_em", "telefone", "created_at", "updated_at"],
   user_roles: ["id", "user_id", "role", "criado_em"],
   companies: ["id", "slug", "name", "custom_domain", "metadata", "active", "created_at", "updated_at"],
   members: ["id", "company_id", "user_uuid", "role", "created_at", "updated_at"],
-  filiais: ["id", "nome", "endereco", "cidade", "estado", "telefone", "ativo", "company_id", "criado_em", "atualizado_em"],
-  equipes: ["id", "nome", "filial_id", "company_id", "turno", "lider_id", "ativo", "criado_em", "atualizado_em"],
-  vendas_diarias: ["id", "usuario_id", "filial_id", "equipe_id", "data", "categoria", "valor_venda", "qtd_clientes", "ticket_medio", "observacao", "criado_em", "atualizado_em"],
-  metas_individuais: ["id", "usuario_id", "filial_id", "equipe_id", "periodo", "categoria", "valor_meta", "valor_realizado", "valor_projecao", "data_inicio", "status", "criado_em", "atualizado_em"],
-  campanhas: ["id", "nome", "descricao", "data_inicio", "data_fim", "filial_id", "company_id", "premio", "regras", "status", "criado_em", "atualizado_em"],
-  invites: ["id", "email", "token", "perfil", "filial_id", "company_id", "status", "expira_em", "criado_por", "criado_em", "aceito_por", "aceito_em"],
-  treinamentos: ["id", "titulo", "descricao", "conteudo", "duracao_minutos", "categoria", "ativo", "ordem", "criado_por", "criado_em", "atualizado_em"],
-  treinamentos_concluidos: ["id", "treinamento_id", "usuario_id", "concluido_em", "pontuacao"],
-  quick_links: ["id", "titulo", "url", "icone", "descricao", "perfis_visiveis", "ativo", "ordem", "criado_por", "criado_em", "atualizado_em"],
-  login_matricula: ["id", "user_id", "primeiro_nome", "matricula", "ativo", "criado_em", "atualizado_em"],
+  filiais: ["id", "tenant_id", "nome", "codigo", "endereco", "cidade", "uf", "telefone", "ativa", "metadata", "company_id", "created_at", "updated_at"],
+  equipes: ["id", "tenant_id", "filial_id", "nome", "turno", "lider_id", "ativo", "company_id", "created_at", "updated_at"],
+  vendas_diarias: ["id", "tenant_id", "user_id", "filial_id", "equipe_id", "data", "categoria", "valor_venda", "qtd_clientes", "ticket_medio", "observacao", "company_id", "created_at", "updated_at"],
+  metas_individuais: ["id", "tenant_id", "user_id", "filial_id", "equipe_id", "mes", "categoria", "valor_meta", "valor_realizado", "valor_projecao", "periodo", "status_meta", "observacoes", "company_id", "created_at", "updated_at"],
+  campanhas: ["id", "nome", "descricao", "data_inicio", "data_fim", "premio", "regras", "status", "criado_por", "criado_em", "atualizado_em"],
+  invites: ["id", "email", "nome", "perfil", "filial_id", "equipe_id", "cargo", "token", "status", "criado_por", "criado_em", "aceito_em"],
+  treinamentos: ["id", "tenant_id", "titulo", "descricao", "link", "tipo", "duracao", "obrigatorio", "ativo", "criado_por", "created_at", "updated_at"],
+  treinamentos_concluidos: ["id", "tenant_id", "treinamento_id", "usuario_id", "concluido_em"],
+  quick_links: ["id", "tenant_id", "label", "url", "icone", "cor", "ativo", "ordem", "perfis_visiveis", "categoria", "criado_por", "created_at", "updated_at"],
+  login_matricula: ["id", "tenant_id", "user_id", "primeiro_nome", "matricula", "ativo", "criado_em", "atualizado_em", "company_id"],
   ai_config: ["id", "provider", "model", "api_key_ciphertext", "base_url", "system_prompt", "temperature", "max_tokens", "ativo", "criado_em", "atualizado_em"],
   ai_prompt_versions: ["id", "config_id", "version", "prompt", "created_at", "created_by"],
   ai_logs: ["id", "user_id", "provider", "model", "input_tokens", "output_tokens", "cost", "created_at"],
@@ -270,6 +270,18 @@ export const crudCreate = createServerFn({ method: "POST" })
     validateTable(table, true);
     // 🔒 Validar colunas do payload contra whitelist
     validateColumns(table, Object.keys(record || {}));
+
+    // 🔒 Tabelas tenant-scoped: injetar tenant_id do admin para a linha
+    // ficar visível sob RLS (tenant_id = current_tenant_id())
+    const TENANT_TABLES = new Set(["metas_individuais", "vendas_diarias", "login_matricula", "treinamentos", "treinamentos_concluidos", "quick_links"]);
+    if (TENANT_TABLES.has(table) && !record.tenant_id) {
+      const { data: prof } = await admin
+        .from("profiles")
+        .select("active_tenant_id")
+        .eq("id", context.userId)
+        .maybeSingle();
+      if (prof?.active_tenant_id) record.tenant_id = prof.active_tenant_id;
+    }
 
     const { data: created, error } = await admin
       .from(table)

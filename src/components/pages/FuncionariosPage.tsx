@@ -6,6 +6,7 @@ import { useFilial } from "@/contexts/FilialContext";
 import { cn } from "../../utils/cn";
 import { Users2, Search, Edit, Trash2, Plus, X, Loader2, Target, Mail, Phone, MapPin } from "lucide-react";
 import { toast } from "sonner";
+import { filialIdValida, isUuid } from "@/lib/filial";
 
 const PERFIS: { perfil: string; label: string; bg: string; icone: string }[] = [
   { perfil: "admin", label: "Admin", bg: "bg-red-100 text-red-700", icone: "👑" },
@@ -37,9 +38,11 @@ export default function FuncionariosPage() {
   // Admin usa filialFiltro do contexto (undefined = todas, ou ID da filial)
   const isGerente = gestor?.perfil === "gerente";
   const isSupervisor = gestor?.perfil === "supervisor";
-  const filialId = gestor?.perfil === "admin"
+  // 🔒 apenas UUID válido (filiais.id é uuid — código "7537" quebra a query)
+  const rawFilialId = gestor?.perfil === "admin"
     ? filialFiltro
     : (isGerente || isSupervisor ? gestor?.filialId : gestor?.filialId);
+  const filialId = isUuid(rawFilialId) ? rawFilialId : undefined;
   const [funcionarios, setFuncionarios] = useState<Funcionario[]>([]);
   const [loading, setLoading] = useState(true);
   const [filtro, setFiltro] = useState<FiltroStatus>("Todos");
@@ -250,6 +253,7 @@ function EditarModal({ funcionario, onClose }: { funcionario: Funcionario; onClo
 // Modal Metas do Funcionário
 // =============================================================
 function MetasModal({ funcionario, onClose }: { funcionario: Funcionario; onClose: () => void }) {
+  const { usuario } = useAuth();
   const [metas, setMetas] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [novaMeta, setNovaMeta] = useState({ categoria: "faturamento", periodo: "mensal", valor_meta: "", valor_realizado: "" });
@@ -257,7 +261,7 @@ function MetasModal({ funcionario, onClose }: { funcionario: Funcionario; onClos
   const carregar = async () => {
     setLoading(true);
     try {
-      const { data } = await (supabase as any).from("metas_individuais").select("*").eq("usuario_id", funcionario.id).order("categoria, periodo");
+      const { data } = await (supabase as any).from("metas_individuais").select("*").eq("user_id", funcionario.id).order("categoria, periodo");
       setMetas(data || []);
     } catch {} finally { setLoading(false); }
   };
@@ -267,13 +271,18 @@ function MetasModal({ funcionario, onClose }: { funcionario: Funcionario; onClos
   const adicionar = async () => {
     if (!novaMeta.valor_meta) return;
     try {
+      const filialId = await filialIdValida(funcionario.filial_id || usuario?.filialId);
+      if (!filialId) { toast.error("Nenhuma filial ativa encontrada."); return; }
       const { error } = await (supabase as any).from("metas_individuais").insert({
-        usuario_id: funcionario.id,
+        tenant_id: usuario?.empresaId,
+        user_id: funcionario.id,
+        filial_id: filialId,
         categoria: novaMeta.categoria,
         periodo: novaMeta.periodo,
         valor_meta: Number(novaMeta.valor_meta),
         valor_realizado: Number(novaMeta.valor_realizado) || 0,
-        status: "pendente",
+        mes: new Date().toISOString().slice(0, 8) + "01",
+        status_meta: "pendente",
       });
       if (error) throw error;
       toast.success("Meta adicionada!");

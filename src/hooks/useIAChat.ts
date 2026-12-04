@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { chatIA } from "@/lib/ia.functions";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { filialIdValida } from "@/lib/filial";
 
 export interface IAMessage { role: "user" | "assistant"; content: string }
 
@@ -59,13 +60,13 @@ async function buscarContextoReal(usuario: any): Promise<string | undefined> {
     const { data: metas } = await supabase
       .from("metas_individuais")
       .select("categoria, periodo, valor_meta, valor_realizado, valor_projecao")
-      .eq("usuario_id", usuario.id)
+      .eq("user_id", usuario.id)
       .eq("periodo", "mensal");
 
     if (metas && metas.length > 0) {
       const fat = metas.find((m) => m.categoria === "faturamento");
       if (fat) {
-        const pct = fat.valor_meta > 0 ? ((Number(fat.valor_realizado) / Number(fat.valor_meta)) * 100).toFixed(1) : 0;
+        const pct = Number(fat.valor_meta) > 0 ? ((Number(fat.valor_realizado) / Number(fat.valor_meta)) * 100).toFixed(1) : 0;
         partes.push(`\n--- METAS DO MÊS ---`);
         partes.push(`Faturamento: Meta R$ ${Number(fat.valor_meta).toFixed(2)} | Realizado R$ ${Number(fat.valor_realizado).toFixed(2)} | ${pct}%`);
         if (fat.valor_projecao) {
@@ -75,7 +76,7 @@ async function buscarContextoReal(usuario: any): Promise<string | undefined> {
 
       for (const m of metas) {
         if (m.categoria !== "faturamento") {
-          const pct = m.valor_meta > 0 ? ((Number(m.valor_realizado) / Number(m.valor_meta)) * 100).toFixed(1) : 0;
+          const pct = Number(m.valor_meta) > 0 ? ((Number(m.valor_realizado) / Number(m.valor_meta)) * 100).toFixed(1) : 0;
           partes.push(`${m.categoria}: Meta R$ ${Number(m.valor_meta).toFixed(2)} | Realizado R$ ${Number(m.valor_realizado).toFixed(2)} | ${pct}%`);
         }
       }
@@ -85,7 +86,7 @@ async function buscarContextoReal(usuario: any): Promise<string | undefined> {
     const { data: vendas } = await supabase
       .from("vendas_diarias")
       .select("data, valor_venda, qtd_clientes, categoria")
-      .eq("usuario_id", usuario.id)
+      .eq("user_id", usuario.id)
       .order("data", { ascending: false })
       .limit(30);
 
@@ -122,7 +123,7 @@ async function buscarContextoReal(usuario: any): Promise<string | undefined> {
 
       const { data: todasMetas } = await supabase
         .from("metas_individuais")
-        .select("usuario_id, categoria, valor_meta, valor_realizado, valor_projecao")
+        .select("user_id, categoria, valor_meta, valor_realizado, valor_projecao")
         .eq("periodo", "mensal")
         .eq("categoria", "faturamento");
 
@@ -132,7 +133,7 @@ async function buscarContextoReal(usuario: any): Promise<string | undefined> {
       const ranking: { nome: string; meta: number; realizado: number; pct: number }[] = [];
 
       for (const m of todasMetas || []) {
-        const nome = nomeMap.get(m.usuario_id);
+        const nome = nomeMap.get(m.user_id);
         if (!nome) continue;
         const meta = Number(m.valor_meta);
         const realizado = Number(m.valor_realizado);
@@ -219,8 +220,9 @@ export function useIAChat() {
       const hoje = new Date().toISOString().slice(0, 10);
       try {
         const { error } = await supabase.from("vendas_diarias").insert({
-          usuario_id: usuario.id,
-          filial_id: usuario.filialId || "7537",
+          tenant_id: usuario.empresaId,
+          user_id: usuario.id,
+          filial_id: await filialIdValida(usuario.filialId),
           data: hoje,
           categoria: comando.categoria,
           valor_venda: comando.valor,
@@ -234,7 +236,7 @@ export function useIAChat() {
         const { data: vendasMes } = await supabase
           .from("vendas_diarias")
           .select("valor_venda")
-          .eq("usuario_id", usuario.id)
+          .eq("user_id", usuario.id)
           .eq("categoria", comando.categoria)
           .gte("data", `${anoMes}-01`)
           .lte("data", `${anoMes}-31`);
@@ -244,13 +246,12 @@ export function useIAChat() {
           .from("metas_individuais")
           .update({
             valor_realizado: totalRealizado,
-            status: totalRealizado > 0 ? "em_andamento" : "pendente",
-            atualizado_em: new Date().toISOString(),
+            status_meta: totalRealizado > 0 ? "em_andamento" : "pendente",
           })
-          .eq("usuario_id", usuario.id)
+          .eq("user_id", usuario.id)
           .eq("periodo", "mensal")
           .eq("categoria", comando.categoria)
-          .eq("data_inicio", `${anoMes}-01`);
+          .eq("mes", `${anoMes}-01`);
 
         const tkm = (comando.clientes > 0 ? comando.valor / comando.clientes : 0).toFixed(2);
         const respostaIA = `✅ **Venda lançada com sucesso!**
@@ -341,8 +342,9 @@ export function useIAChat() {
           // Lançar venda automaticamente
           const hoje = new Date().toISOString().slice(0, 10);
           await supabase.from("vendas_diarias").insert({
-            usuario_id: usuario.id,
-            filial_id: usuario.filialId || "7537",
+            tenant_id: usuario.empresaId,
+            user_id: usuario.id,
+            filial_id: await filialIdValida(usuario.filialId),
             data: hoje,
             categoria: "faturamento",
             valor_venda: valor,
@@ -354,7 +356,7 @@ export function useIAChat() {
           const { data: vendasMes } = await supabase
             .from("vendas_diarias")
             .select("valor_venda")
-            .eq("usuario_id", usuario.id)
+            .eq("user_id", usuario.id)
             .eq("categoria", "faturamento")
             .gte("data", `${anoMes}-01`)
             .lte("data", `${anoMes}-31`);
@@ -364,13 +366,12 @@ export function useIAChat() {
             .from("metas_individuais")
             .update({
               valor_realizado: totalRealizado,
-              status: "em_andamento",
-              atualizado_em: new Date().toISOString(),
+              status_meta: "em_andamento",
             })
-            .eq("usuario_id", usuario.id)
+            .eq("user_id", usuario.id)
             .eq("periodo", "mensal")
             .eq("categoria", "faturamento")
-            .eq("data_inicio", `${anoMes}-01`);
+            .eq("mes", `${anoMes}-01`);
 
           const respostaFinal = `${resposta}
 

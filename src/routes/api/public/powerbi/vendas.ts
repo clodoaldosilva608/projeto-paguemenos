@@ -78,16 +78,16 @@ export const Route = (createFileRoute as any)("/api/public/powerbi/vendas")({
         // 2. Buscar dados das vendas_diarias
         let vendasQuery = supabaseAdmin
           .from("vendas_diarias")
-          .select("data, usuario_id, categoria, valor_venda, qtd_clientes");
+          .select("data, user_id, categoria, valor_venda, qtd_clientes");
 
         if (escopo === "proprio" && userId) {
-          vendasQuery = vendasQuery.eq("usuario_id", userId);
+          vendasQuery = vendasQuery.eq("user_id", userId);
         }
 
         const { data: vendas } = await vendasQuery.order("data", { ascending: true });
 
         // 3. Buscar nomes dos vendedores
-        const userIds = [...new Set((vendas || []).map((v) => v.usuario_id))];
+        const userIds = [...new Set((vendas || []).map((v) => v.user_id))];
         const { data: profiles } = await supabaseAdmin
           .from("profiles")
           .select("id, nome")
@@ -98,11 +98,11 @@ export const Route = (createFileRoute as any)("/api/public/powerbi/vendas")({
         // 4. Buscar metas_individuais
         let metasQuery = supabaseAdmin
           .from("metas_individuais")
-          .select("usuario_id, categoria, periodo, valor_meta, valor_realizado, valor_projecao")
+          .select("user_id, categoria, periodo, valor_meta, valor_realizado, valor_projecao")
           .eq("periodo", "mensal");
 
         if (escopo === "proprio" && userId) {
-          metasQuery = metasQuery.eq("usuario_id", userId);
+          metasQuery = metasQuery.eq("user_id", userId);
         }
 
         const { data: metas } = await metasQuery;
@@ -110,21 +110,21 @@ export const Route = (createFileRoute as any)("/api/public/powerbi/vendas")({
         // 5. Montar rows de vendas
         const vendasRows = (vendas || []).map((v) => ({
           data: v.data,
-          vendedor: nomeMap.get(v.usuario_id) || "Vendedor",
+          vendedor: nomeMap.get(v.user_id) || "Vendedor",
           categoria: v.categoria || "faturamento",
           valor_venda: Number(v.valor_venda || 0),
           qtd_clientes: Number(v.qtd_clientes || 0),
-          ticket_medio: v.qtd_clientes > 0 ? Number(v.valor_venda) / Number(v.qtd_clientes) : 0,
+          ticket_medio: Number(v.qtd_clientes) > 0 ? Number(v.valor_venda) / Number(v.qtd_clientes) : 0,
         }));
 
         // 6. Montar rows de metas
         const metasRows = (metas || []).map((m) => ({
-          vendedor: nomeMap.get(m.usuario_id) || "Vendedor",
+          vendedor: nomeMap.get(m.user_id) || "Vendedor",
           categoria: m.categoria,
           meta: Number(m.valor_meta || 0),
           realizado: Number(m.valor_realizado || 0),
           projecao: Number(m.valor_projecao || 0),
-          pct_atingimento: m.valor_meta > 0 ? (Number(m.valor_realizado) / Number(m.valor_meta)) * 100 : 0,
+          pct_atingimento: Number(m.valor_meta) > 0 ? (Number(m.valor_realizado) / Number(m.valor_meta)) * 100 : 0,
         }));
 
         // 7. Resumo agregado para gráficos
