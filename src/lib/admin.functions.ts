@@ -246,7 +246,7 @@ export const listarAuditoria = createServerFn({ method: "POST" })
     const { data: logs, error } = await supabaseAdmin
       .from("audit_log")
       .select("*")
-      .order("criado_em", { ascending: false })
+      .order("created_at", { ascending: false })
       .limit(data.limit);
     if (error) throw new Error(error.message);
     return { logs: logs ?? [] };
