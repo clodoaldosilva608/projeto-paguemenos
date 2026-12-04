@@ -268,7 +268,7 @@ export const crudCreate = createServerFn({ method: "POST" })
 
     // 🔒 Tabelas tenant-scoped: injetar tenant_id do admin para a linha
     // ficar visível sob RLS (tenant_id = current_tenant_id())
-    const TENANT_TABLES = new Set(["metas_individuais", "vendas_diarias", "login_matricula", "treinamentos", "treinamentos_concluidos", "quick_links"]);
+    const TENANT_TABLES = new Set(["metas_individuais", "vendas_diarias", "login_matricula", "treinamentos", "treinamentos_concluidos", "quick_links", "filiais", "equipes"]);
     if (TENANT_TABLES.has(table) && !record.tenant_id) {
       const { data: prof } = await admin
         .from("profiles")

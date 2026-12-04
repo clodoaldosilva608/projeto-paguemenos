@@ -2,20 +2,18 @@ import { motion } from "framer-motion";
 import { Users, Plus, Search, Edit, Trash2, X, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 import { useFilial } from "@/contexts/FilialContext";
+import { supabase } from "@/integrations/supabase/client";
+import { filialIdValida, isUuid } from "@/lib/filial";
 
 interface Equipe {
   id: string; nome: string; filialNome: string; supervisor: string;
   membros: string[]; ativo: boolean; criadoEm: string; filialId?: string;
 }
 
-const STORAGE_KEY = "orion-equipes";
-function carregar(): Equipe[] {
-  try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch { return []; }
-}
-function salvar(e: Equipe[]) { localStorage.setItem(STORAGE_KEY, JSON.stringify(e)); }
-
 export default function EquipesPage() {
+  const { usuario } = useAuth();
   const { filialFiltro } = useFilial();
   const [equipes, setEquipes] = useState<Equipe[]>([]);
   const [loading, setLoading] = useState(true);
@@ -23,24 +21,79 @@ export default function EquipesPage() {
   const [showForm, setShowForm] = useState(false);
   const [editando, setEditando] = useState<Equipe | null>(null);
 
-  useEffect(() => {
-    const todas = carregar();
-    // Filtrar por filial se selecionada
-    const filtradas = filialFiltro ? todas.filter(e => !e.filialId || e.filialId === filialFiltro) : todas;
-    setEquipes(filtradas);
-    setLoading(false);
-  }, [filialFiltro]);
-
-  const handleSalvar = (eq: Equipe) => {
-    const existe = equipes.find(e => e.id === eq.id);
-    const novos = existe ? equipes.map(e => e.id === eq.id ? eq : e) : [...equipes, eq];
-    salvar(novos); setEquipes(novos); setShowForm(false); setEditando(null);
-    toast.success(existe ? "Equipe atualizada!" : "Equipe criada!");
+  const carregar = async () => {
+    setLoading(true);
+    try {
+      // equipes do tenant (RLS) + membros via profiles.equipe_id
+      const [{ data: rows }, { data: profiles }] = await Promise.all([
+        (supabase as any).from("equipes").select("*").order("nome"),
+        (supabase as any).from("profiles").select("id, nome, equipe_id"),
+      ]);
+      const porEquipe = new Map<string, string[]>();
+      (profiles || []).forEach((p: any) => {
+        if (p.equipe_id && p.nome) {
+          porEquipe.set(p.equipe_id, [...(porEquipe.get(p.equipe_id) || []), p.nome]);
+        }
+      });
+      const lista: Equipe[] = (rows || []).map((e: any) => ({
+        id: e.id,
+        nome: e.nome,
+        filialNome: e.filial_id || "",
+        supervisor: "",
+        membros: porEquipe.get(e.id) || [],
+        ativo: e.ativo ?? true,
+        criadoEm: e.created_at || "",
+        filialId: e.filial_id || undefined,
+      }));
+      // Filtrar por filial se selecionada (apenas UUID válido)
+      const filtradas = isUuid(filialFiltro) ? lista.filter(e => !e.filialId || e.filialId === filialFiltro) : lista;
+      setEquipes(filtradas);
+    } catch (e: any) {
+      toast.error("Erro ao carregar equipes: " + e.message);
+    } finally {
+      setLoading(false);
+    }
   };
-  const handleExcluir = (id: string) => {
+
+  useEffect(() => { void carregar(); }, [filialFiltro]);
+
+  const handleSalvar = async (eq: Equipe) => {
+    const filialId = await filialIdValida(usuario?.filialId);
+    if (!filialId) { toast.error("Nenhuma filial ativa encontrada para o seu usuário."); return; }
+    const existe = equipes.find(e => e.id === eq.id);
+    if (existe && isUuid(eq.id)) {
+      const { error } = await (supabase as any).from("equipes").update({ nome: eq.nome, ativo: eq.ativo }).eq("id", eq.id);
+      if (error) { toast.error("Erro ao atualizar equipe: " + error.message); return; }
+    } else {
+      const { data: created, error } = await (supabase as any)
+        .from("equipes")
+        .insert({ tenant_id: usuario?.empresaId, filial_id: filialId, nome: eq.nome, ativo: true })
+        .select("*")
+        .single();
+      if (error) { toast.error("Erro ao criar equipe: " + error.message); return; }
+      eq = { ...eq, id: created.id };
+    }
+    // Membros: melhor esforço — associar profiles pelo nome (equipe_id)
+    try {
+      if (eq.membros.length > 0) {
+        const { data: profs } = await (supabase as any).from("profiles").select("id, nome").in("nome", eq.membros);
+        for (const p of profs || []) {
+          await (supabase as any).from("profiles").update({ equipe_id: eq.id } as any).eq("id", p.id);
+        }
+      }
+    } catch { /* melhor esforço — RLS pode restringir */ }
+    toast.success(existe ? "Equipe atualizada!" : "Equipe criada!");
+    setShowForm(false); setEditando(null);
+    void carregar();
+  };
+
+  const handleExcluir = async (id: string) => {
     if (!confirm("Excluir equipe?")) return;
-    const novos = equipes.filter(e => e.id !== id); salvar(novos); setEquipes(novos);
+    if (!isUuid(id)) { toast.error("Equipe inválida."); return; }
+    const { error } = await (supabase as any).from("equipes").delete().eq("id", id);
+    if (error) { toast.error("Erro ao excluir: " + error.message); return; }
     toast.success("Excluída");
+    void carregar();
   };
 
   const filtradas = busca ? equipes.filter(e => e.nome.toLowerCase().includes(busca.toLowerCase())) : equipes;
@@ -94,7 +147,6 @@ export default function EquipesPage() {
 
 function EquipeForm({ equipe, onClose, onSalvar }: { equipe: Equipe | null; onClose: () => void; onSalvar: (e: Equipe) => void }) {
   const [nome, setNome] = useState(equipe?.nome || "");
-  const [filialNome, setFilialNome] = useState(equipe?.filialNome || "");
   const [supervisor, setSupervisor] = useState(equipe?.supervisor || "");
   const [membros, setMembros] = useState<string[]>(equipe?.membros || []);
   const [novoMembro, setNovoMembro] = useState("");
@@ -103,9 +155,8 @@ function EquipeForm({ equipe, onClose, onSalvar }: { equipe: Equipe | null; onCl
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between"><h3 className="text-lg font-semibold">{equipe ? "Editar" : "Nova"} equipe</h3><button onClick={onClose}><X className="h-5 w-5 text-slate-400 dark:text-slate-500" /></button></div>
-        <form onSubmit={e => { e.preventDefault(); onSalvar({ id: equipe?.id || `eq-${Date.now()}`, nome, filialNome, supervisor, membros, ativo: true, criadoEm: equipe?.criadoEm || new Date().toISOString() }); }} className="space-y-3">
+        <form onSubmit={e => { e.preventDefault(); onSalvar({ id: equipe?.id || `eq-${Date.now()}`, nome, filialNome: "", supervisor, membros, ativo: true, criadoEm: equipe?.criadoEm || new Date().toISOString() }); }} className="space-y-3">
           <input value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome *" required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <input value={filialNome} onChange={e => setFilialNome(e.target.value)} placeholder="Filial" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
           <input value={supervisor} onChange={e => setSupervisor(e.target.value)} placeholder="Supervisor" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
           <div>
             <label className="text-xs font-semibold uppercase text-slate-500">Membros ({membros.length})</label>

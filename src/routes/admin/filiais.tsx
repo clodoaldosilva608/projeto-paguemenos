@@ -15,10 +15,11 @@ export const Route = createFileRoute("/admin/filiais")({
 interface Filial {
   id: string;
   nome: string;
+  codigo: string | null;
   endereco: string | null;
   cidade: string | null;
-  estado: string | null;
-  ativo: boolean;
+  uf: string | null;
+  ativa: boolean;
 }
 
 const columns: Column<Filial>[] = [
@@ -26,8 +27,13 @@ const columns: Column<Filial>[] = [
     key: "id",
     label: "ID",
     sortable: true,
-    searchable: true,
     render: (r) => <span className="font-mono text-xs text-slate-600 dark:text-slate-300">{r.id}</span>,
+  },
+  {
+    key: "codigo",
+    label: "Código",
+    sortable: true,
+    render: (r) => <span className="font-mono text-xs">{r.codigo || "—"}</span>,
   },
   {
     key: "nome",
@@ -57,30 +63,31 @@ const columns: Column<Filial>[] = [
       ),
   },
   {
-    key: "ativo",
+    key: "ativa",
     label: "Status",
     sortable: true,
     render: (r) => (
       <span
         className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-          r.ativo
+          r.ativa
             ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
             : "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300"
         }`}
       >
-        {r.ativo ? "Ativo" : "Inativo"}
+        {r.ativa ? "Ativa" : "Inativa"}
       </span>
     ),
   },
 ];
 
 const fields: FormField[] = [
-  { key: "id", label: "ID", type: "text", required: true, placeholder: "Ex: 7537" },
   { key: "nome", label: "Nome", type: "text", required: true, placeholder: "Filial Centro" },
+  { key: "codigo", label: "Código da Loja", type: "text", placeholder: "7537" },
   { key: "endereco", label: "Endereço", type: "text", placeholder: "Rua, número, bairro" },
   { key: "cidade", label: "Cidade", type: "text", placeholder: "São Paulo" },
-  { key: "estado", label: "Estado", type: "text", placeholder: "SP" },
-  { key: "ativo", label: "Ativo", type: "checkbox", defaultValue: true },
+  { key: "uf", label: "UF", type: "text", placeholder: "SP" },
+  { key: "telefone", label: "Telefone", type: "text", placeholder: "(81) 90000-0000" },
+  { key: "ativa", label: "Ativa", type: "checkbox", defaultValue: true },
 ];
 
 function AdminFiliais() {
