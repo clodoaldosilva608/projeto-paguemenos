@@ -37,6 +37,7 @@ import CampanhasPage from "./components/pages/CampanhasPage";
 import GamificacaoPage from "./components/pages/GamificacaoPage";
 import EquipesPage from "./components/pages/EquipesPage";
 import FiliaisPage from "./components/pages/FiliaisPage";
+import EscalaPage from "./components/pages/EscalaPage";
 import AdminPage from "./components/pages/AdminPage";
 import ConfiguracoesPage from "./components/pages/ConfiguracoesPage";
 import AuditoriaPage from "./components/pages/AuditoriaPage";
@@ -137,6 +138,7 @@ export default function OrionApp() {
     "campanhas",
     "documentos",
     "farmazap",
+    "escala",
   ];
   const paginaEfetiva: Pagina =
     usuario?.perfil === "vendedor" && !paginasVendedor.includes(pagina) ? "dashboard" : pagina;
@@ -171,6 +173,8 @@ export default function OrionApp() {
         return <EquipesPage />;
       case "filiais":
         return <FiliaisPage />;
+      case "escala":
+        return <EscalaPage />;
       case "usuarios":
         return <AdminPage />;
       case "configuracoes":

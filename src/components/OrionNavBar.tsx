@@ -32,6 +32,7 @@ import {
   BarChart3,
   Layout,
   Zap,
+  CalendarClock,
 } from "lucide-react";
 
 interface Item {
@@ -68,6 +69,7 @@ const ITEMS: Item[] = [
   { id: "minhas-metas", label: "Metas", Icon: Target, perfilMinimo: "vendedor", perfilMinimoEscrita: "admin" },
   { id: "ranking", label: "Resultados", Icon: Trophy, perfilMinimo: "vendedor", perfilMinimoEscrita: "admin" },
   { id: "relatorio-vendas", label: "Vendas", Icon: ShoppingBag, perfilMinimo: "vendedor", perfilMinimoEscrita: "gerente" },
+  { id: "escala", label: "Escala", Icon: CalendarClock, perfilMinimo: "vendedor", perfilMinimoEscrita: "admin" },
   { id: "relatorios", label: "Relatórios", Icon: FileBarChart, perfilMinimo: "vendedor", perfilMinimoEscrita: "admin" },
   { id: "funcionarios", label: "Funcionários", Icon: Users2, perfilMinimo: "supervisor", perfilMinimoEscrita: "admin" },
   { id: "campanhas", label: "Campanhas", Icon: Megaphone, perfilMinimo: "vendedor", perfilMinimoEscrita: "gerente" },

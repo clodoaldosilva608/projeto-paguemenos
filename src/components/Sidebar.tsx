@@ -28,7 +28,8 @@ export type Pagina =
   | "curriculo"
   | "documentos"
   | "planilha-interna"
-  | "farmazap";
+  | "farmazap"
+  | "escala";
 
 interface ItemNav {
   id: Pagina;
