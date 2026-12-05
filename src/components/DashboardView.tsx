@@ -6,6 +6,7 @@ import FilialHeader from "./FilialHeader";
 import MotivationalFooter from "./MotivationalFooter";
 import CountUp from "./CountUp";
 import ModalLancarVendas from "./ModalLancarVendas";
+import CaptureVendaModal from "./CaptureVendaModal";
 import { brlMoeda, pct } from "../utils/format";
 import { Target, TrendingUp, Award, Loader2, AlertCircle, DollarSign, Calendar } from "lucide-react";
 
@@ -29,6 +30,7 @@ export default function DashboardView() {
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [modalVendasAberto, setModalVendasAberto] = useState(false);
+  const [modalFotoAberto, setModalFotoAberto] = useState(false);
   const [periodo, setPeriodo] = useState<string>("mes");
 
   useEffect(() => {
@@ -131,6 +133,25 @@ export default function DashboardView() {
         </div>
         <div className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-sm group-hover:bg-emerald-500">
           Abrir →
+        </div>
+      </button>
+
+      {/* BOTÃO LANÇAR POR FOTO (planilha diária → IA) */}
+      <button
+        onClick={() => setModalFotoAberto(true)}
+        className="group flex w-full items-center justify-between gap-3 rounded-xl border-2 border-blue-300 bg-gradient-to-r from-blue-50 to-indigo-50 p-4 shadow-sm transition hover:border-blue-500 hover:shadow-md dark:border-blue-700 dark:from-blue-950/30 dark:to-indigo-950/30"
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/30 transition group-hover:scale-110">
+            📸
+          </div>
+          <div className="text-left">
+            <p className="font-bold text-slate-800 dark:text-slate-100">Lançar por Foto da Planilha</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 dark:text-slate-500">Tire várias fotos da planilha diária — a IA lança para você (com revisão)</p>
+          </div>
+        </div>
+        <div className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-sm group-hover:bg-blue-500">
+          Capturar →
         </div>
       </button>
 
@@ -249,6 +270,25 @@ export default function DashboardView() {
               } catch {}
             })();
           }
+        }}
+      />
+
+      {/* MODAL LANÇAR POR FOTO (IA) */}
+      <CaptureVendaModal
+        aberto={modalFotoAberto}
+        onClose={() => setModalFotoAberto(false)}
+        onSalvou={() => {
+          if (!usuario) return;
+          (async () => {
+            try {
+              const [metasRes, vendasRes] = await Promise.all([
+                (supabase as any).from("metas_individuais").select("*").eq("user_id", usuario.id).order("categoria, periodo"),
+                (supabase as any).from("vendas_diarias").select("*").eq("user_id", usuario.id).order("data", { ascending: false }),
+              ]);
+              if (!metasRes.error) setMetas(metasRes.data || []);
+              if (!vendasRes.error) setVendas(vendasRes.data || []);
+            } catch {}
+          })();
         }}
       />
     </motion.div>

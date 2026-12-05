@@ -139,6 +139,7 @@ export default function OrionApp() {
     "documentos",
     "farmazap",
     "escala",
+    "configuracoes",
   ];
   const paginaEfetiva: Pagina =
     usuario?.perfil === "vendedor" && !paginasVendedor.includes(pagina) ? "dashboard" : pagina;

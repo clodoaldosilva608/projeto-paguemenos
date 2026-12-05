@@ -7,9 +7,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { NavbarVariant } from "@/types/core";
 import { cn } from "../../utils/cn";
 import { Upload, X, Image as ImageIcon } from "lucide-react";
+import MinhaChaveIA from "./MinhaChaveIA";
 
 const abas = [
   { id: "geral", label: "Geral", icone: "⚙️" },
+  { id: "ia", label: "Configurações de IA", icone: "✨" },
   { id: "indicadores", label: "Indicadores", icone: "📊" },
   { id: "permissoes", label: "Permissões", icone: "🔒" },
   { id: "notificacoes", label: "Notificações", icone: "🔔" },
@@ -146,6 +148,10 @@ export default function ConfiguracoesPage() {
               ))}
             </div>
           </div>
+        )}
+
+        {aba === "ia" && (
+          <MinhaChaveIA />
         )}
 
         {aba === "indicadores" && (

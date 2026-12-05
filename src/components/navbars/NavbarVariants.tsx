@@ -30,7 +30,7 @@ const ITEMS: Item[] = [
   { id: "equipes", label: "Equipes", Icon: Users2, perfilMinimo: "gerente" },
   { id: "filiais", label: "Filiais", Icon: Building2, perfilMinimo: "gerente" },
   { id: "usuarios", label: "Admin", Icon: ShieldCheck, perfilMinimo: "admin" },
-  { id: "configuracoes", label: "Ajustes", Icon: Settings2, perfilMinimo: "gerente" },
+  { id: "configuracoes", label: "Ajustes", Icon: Settings2, perfilMinimo: "vendedor" },
   { id: "auditoria", label: "Auditoria", Icon: ClipboardList, perfilMinimo: "admin" },
   { id: "planilha-interna", label: "Planilha", Icon: BarChart3, perfilMinimo: "vendedor" },
 ];

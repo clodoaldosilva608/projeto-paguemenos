@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { gerarRespostaDemo } from "./ia-config.functions";
+import { resolverChaveIA, GEMINI_MODELS_FALLBACK } from "./ia-user.functions";
 
 // Schema que aceita content como string OU array (para imagens)
 const MsgSchema = z.object({
@@ -52,8 +53,31 @@ export const chatIA = createServerFn({ method: "POST" })
       cfg = c;
     } catch {}
 
-    // 2) MODO DEMO — sem API externa
-    if (cfg?.provider === "demo" || cfg?.model?.startsWith("demo-")) {
+    // 1.b) Chave PRÓPRIA do usuário (Google AI Studio) tem prioridade sobre a
+    // config global — cada usuário usa a própria cota gratuita.
+    let chaveUsuario: Awaited<ReturnType<typeof resolverChaveIA>> = null;
+    try {
+      chaveUsuario = await resolverChaveIA(supabaseAdmin, context.userId);
+    } catch {}
+    if (chaveUsuario?.origem === "usuario") {
+      cfg = {
+        ...(cfg ?? {}),
+        provider: chaveUsuario.provider,
+        model: chaveUsuario.model,
+        base_url: chaveUsuario.baseUrl,
+        api_key_ciphertext: chaveUsuario.apiKey,
+        system_prompt: cfg?.system_prompt,
+        assistant_prompt: cfg?.assistant_prompt,
+        tom: cfg?.tom ?? "profissional",
+        nivel_detalhes: cfg?.nivel_detalhes ?? "medio",
+        criatividade: cfg?.criatividade ?? "media",
+        idioma: cfg?.idioma ?? "pt-BR",
+        temperature: cfg?.temperature ?? 0.7,
+      };
+    }
+
+    // 2) MODO DEMO — sem API externa (só quando NEM o usuário NEM a plataforma têm chave)
+    if (!chaveUsuario && (cfg?.provider === "demo" || cfg?.model?.startsWith("demo-"))) {
       const t0 = Date.now();
       await new Promise((r) => setTimeout(r, 800 + Math.random() * 700));
       const tempo_ms = Date.now() - t0;
@@ -80,17 +104,19 @@ export const chatIA = createServerFn({ method: "POST" })
       return { text: resposta };
     }
 
-    // 3) Chave do banco
-    const apiKey = cfg?.api_key_ciphertext;
+    // 3) Chave: usuário próprio → global → erro orientado ao tutorial
+    const apiKey = chaveUsuario?.apiKey || cfg?.api_key_ciphertext;
     if (!apiKey) {
       throw new Error(
-        "Nenhuma API key configurada. Acesse Configuração da IA no painel admin e informe uma chave válida.",
+        "Nenhuma API key configurada. Crie sua chave gratuita no Google AI Studio (aba Configurações de IA em Configurações → IA) e salve em Minha chave.",
       );
     }
 
-    // 4) Endpoint, modelo e prompts
-    const baseUrl = cfg?.base_url || "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-    const model = cfg?.model || "gemini-flash-latest";
+    // 4) Endpoint, modelo e prompts (com cadeia de fallback de modelos)
+    const baseUrl = chaveUsuario?.origem === "usuario"
+      ? chaveUsuario.baseUrl!
+      : cfg?.base_url || "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+    const model = cfg?.model || "gemini-3.5-flash-lite";
     const systemPrompt = cfg?.system_prompt || SYSTEM_PROMPT_FALLBACK;
     const assistantPrompt = cfg?.assistant_prompt || ASSISTANT_PROMPT_FALLBACK;
 
@@ -134,28 +160,34 @@ export const chatIA = createServerFn({ method: "POST" })
       // pendurava até Vercel timeout (10s) mas custo já era gerado.
       // DEPOIS: timeout explícito + 1 retry em caso de 5xx.
       const { fetchWithRetry } = await import("@/lib/fetch-with-timeout");
-      const resp = await fetchWithRetry(baseUrl, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          model,
-          messages: [system, ...data.messages],
-          temperature: cfg?.temperature != null ? Number(cfg.temperature) : 0.7,
-          // max_tokens para respostas mais longas com análise de imagem
-          max_tokens: 2000,
-        }),
-      }, { retries: 1, timeout: 30_000, backoff: 1000 });
 
-      if (!resp.ok) {
-        const t = await resp.text().catch(() => "");
-        status = "erro";
-        errorMsg = `${resp.status}: ${t.slice(0, 200)}`;
-        if (resp.status === 429)
-          throw new Error("Limite de uso da IA atingido. Tente novamente em instantes.");
-        if (resp.status === 402)
-          throw new Error("Créditos de IA esgotados. Adicione créditos ao workspace.");
-        throw new Error(t || `Falha na IA (${resp.status})`);
+      // Cadeia de modelos: nomes antigos são aposentados para chaves novas;
+      // tentamos o modelo escolhido e depois os candidatos atuais do Gemini.
+      const candidatosModelo = [model, ...GEMINI_MODELS_FALLBACK.filter((m) => m !== model)];
+      let resp: Response | null = null;
+      let ultimoErroResp = "";
+      for (const mdl of candidatosModelo) {
+        const r = await fetchWithRetry(baseUrl, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            model: mdl,
+            messages: [system, ...data.messages],
+            temperature: cfg?.temperature != null ? Number(cfg.temperature) : 0.7,
+            // max_tokens para respostas mais longas com análise de imagem
+            max_tokens: 2000,
+          }),
+        }, { retries: 1, timeout: 30_000, backoff: 1000 });
+        if (r.ok) {
+          resp = r;
+          break;
+        }
+        const t = await r.text().catch(() => "");
+        ultimoErroResp = `${r.status}: ${t.slice(0, 160)}`;
+        // 4xx (modelo aposentado / chave) — tenta próximo modelo; 429/5xx também
+        // tentam o próximo antes de falhar.
       }
+      if (!resp) throw new Error(`Falha na IA — ${ultimoErroResp}`);
 
       const j = await resp.json();
       resposta =
