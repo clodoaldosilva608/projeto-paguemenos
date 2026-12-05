@@ -71,6 +71,10 @@ const titulos: Record<Pagina, { titulo: string; subtitulo: string }> = {
     titulo: "FarmaZap",
     subtitulo: "Atendimento ao cliente e divulgação de produtos nas redes sociais.",
   },
+  escala: {
+    titulo: "Escala de Turnos",
+    subtitulo: "Turno, horário e matrícula de cada colaborador da filial.",
+  },
 };
 
 interface TopbarProps {
